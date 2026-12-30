@@ -212,6 +212,13 @@ dialog::backdrop{background:#233d3030}dialog h3{margin:0 0 12px;font-size:17px}d
 .publish-draft-card label{display:flex;gap:7px;align-items:center;font-size:13px;font-weight:650;color:#365d46}
 .publish-draft-card input{accent-color:#3eb975}
 .publish-draft-card small{color:#79877f;font-weight:400;margin-left:auto}
+.publish-draft-card.has-conflict{border-color:#e3b458;background:#fffbf1}
+.publish-draft-card.has-conflict small{color:#a15f11;font-weight:650}
+.publish-resolve{margin-top:8px}
+#publishAvailability{margin:8px 0 0;color:#64776a;font-size:12px;line-height:1.5}
+#publishAvailability.blocked{color:#a15f11}
+#publishSelectedNotes:not(:disabled){background:#229957;box-shadow:0 1px 4px #1f75402b}
+#publishSelectedNotes:disabled{opacity:1;background:#e5e9e6;color:#89958d;box-shadow:none}
 .publish-draft-card details{font-size:12px;color:#506456;cursor:pointer}
 .publish-draft-card pre{white-space:pre-wrap;overflow:auto;max-height:160px;background:#f5f8f6;border-radius:4px;padding:8px;line-height:1.5;color:#445148;font-family:inherit}
 .publish-auth{padding:12px 13px;border:1px solid #dbe8df;border-radius:7px;background:#f7faf8}
@@ -272,14 +279,15 @@ dialog::backdrop{background:#233d3030}dialog h3{margin:0 0 12px;font-size:17px}d
   <div class="feedback-batch-header"><h2 id="publishNotesTitle">正式提交业务注释</h2><button id="closePublishDialog" type="button" class="note-panel-close" aria-label="关闭提交窗口">×</button></div>
   <div class="publish-dialog-body">
     <p>勾选已确认的本地草稿，一次性写入 GitHub 仓库正式注释文件。提交后生效并保留历史版本；其他草稿和审核反馈不受影响。仓库是公开的，正式提交的注释会公开可见。</p>
-    <div class="feedback-batch-tools"><button class="feedback-secondary" id="draftSelectAll" type="button">全选草稿</button><button class="feedback-secondary" id="draftSelectNone" type="button">取消全选</button><button class="feedback-secondary" id="refreshPublishedNotes" type="button">刷新 GitHub 正式版</button><span class="feedback-hint" id="publishDraftCount"></span></div>
+    <div class="feedback-batch-tools"><button class="feedback-secondary" id="draftSelectAll" type="button">全选草稿</button><button class="feedback-secondary" id="draftSelectNone" type="button">取消全选</button><button class="feedback-secondary" id="draftSelectClean" type="button">仅选无冲突草稿</button><button class="feedback-secondary" id="refreshPublishedNotes" type="button">刷新 GitHub 正式版</button><span class="feedback-hint" id="publishDraftCount"></span></div>
     <div class="publish-drafts-list" id="publishDraftsList"></div>
     <div class="publish-auth">
       <label for="githubAccessToken">GitHub 仓库授权凭证</label>
       <input id="githubAccessToken" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…（仅本次提交使用，不会保存）">
       <p style="margin-top:8px;font-size:12px">首次使用：<a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">在 GitHub 创建细粒度授权凭证</a>，仅选中 Adaptive-student-and-parents-report 仓库，Repository permissions 中 Contents 选 Read and write。设置合理有效期。不要把凭证发到聊天中或保存在注释里。</p>
     </div>
-    <div class="feedback-batch-tools"><button type="button" class="feedback-primary" id="publishSelectedNotes">确认并提交 GitHub</button><button type="button" class="feedback-secondary" id="exportEditedNotes">复制选中编辑内容给 dot 提交（备用）</button></div>
+    <p id="publishAvailability" role="status" aria-live="polite"></p>
+    <div class="feedback-batch-tools"><button type="button" class="feedback-primary" id="publishSelectedNotes" aria-describedby="publishAvailability" disabled>确认并提交 GitHub</button><button type="button" class="feedback-secondary" id="exportEditedNotes">复制选中编辑内容给 dot 提交（备用）</button></div>
     <textarea id="editedExportPreview" class="feedback-export" readonly hidden aria-label="本批编辑备份"></textarea><p class="publish-result" id="publishResult" aria-live="polite"></p><a id="publishCommitLink" hidden target="_blank" rel="noopener noreferrer">查看本批 GitHub 提交</a>
   </div>
 </dialog>
@@ -509,7 +517,7 @@ function renderPublishDrafts(selectAll=false){
   else selectedDraftIds=new Set([...selectedDraftIds].filter(id=>noteDrafts[id]));
   const list=document.getElementById("publishDraftsList");list.replaceChildren();
   for(const id of draftIds()){
-    const d=noteDrafts[id],card=document.createElement("div");card.className="publish-draft-card";
+    const d=noteDrafts[id],card=document.createElement("div"),conflict=isDraftConflict(id);card.className="publish-draft-card"+(conflict?" has-conflict":"");
     const label=document.createElement("label"),check=document.createElement("input"),title=document.createElement("span"),status=document.createElement("small");
     check.type="checkbox";check.checked=selectedDraftIds.has(id);check.disabled=publishing||!d.text.trim();title.textContent=id.padStart(2,"0")+" · "+notes[id][0];status.textContent=!d.text.trim()?"空白草稿":isDraftConflict(id)?"正式版已变更 · 需对照":"待提交";
     label.append(check,title,status);card.append(label);
@@ -517,7 +525,26 @@ function renderPublishDrafts(selectAll=false){
     const detail=document.createElement("details"),summary=document.createElement("summary");summary.textContent="查看正式版与草稿对照";detail.append(summary);
     const officialLabel=document.createElement("strong");officialLabel.textContent="当前正式版";const official=document.createElement("pre");renderRichText(official,notes[id][1]);
     const draftLabel=document.createElement("strong");draftLabel.textContent="待提交草稿";const draft=document.createElement("pre");renderRichText(draft,d.text);
-    detail.append(officialLabel,official,draftLabel,draft);card.append(detail);list.append(card);
+    detail.append(officialLabel,official,draftLabel,draft);
+    if(conflict){
+      const baseLabel=document.createElement("strong"),base=document.createElement("pre");
+      baseLabel.textContent="编辑时的旧正式版";renderRichText(base,d.base);
+      detail.append(baseLabel,base);
+      detail.open=selectedDraftIds.has(id);
+      const explanation=document.createElement("p");
+      explanation.textContent="此角标正式版已更新。请对照上方最新正式版与草稿；如需合并，可返回角标继续编辑。确认保留草稿会以草稿覆盖最新正式版，不会立即提交。";
+      detail.append(explanation);
+      const resolve=document.createElement("button");
+      resolve.type="button";resolve.className="feedback-secondary publish-resolve";
+      resolve.disabled=publishing;resolve.textContent="已核对，保留我的草稿";
+      resolve.addEventListener("click",()=>{
+        if(publishing||!isDraftConflict(id))return;
+        if(!window.confirm("确认已经核对当前正式版？保留你的完整草稿，并在正式提交时覆盖该角标最新版本。"))return;
+        noteDrafts[id].base=notes[id][1];saveNoteDrafts();renderPublishDrafts(false);
+        setPublishResult("已确认角标 "+id.padStart(2,"0")+" 的草稿；其他草稿未改变。尚未提交 GitHub。");
+      });detail.append(resolve);
+    }
+    card.append(detail);list.append(card);
   }
   if(!list.children.length){const el=document.createElement("div");el.className="feedback-batch-empty";el.textContent="暂无编辑草稿。悬浮数字角标后点击【编辑注释】即可编辑。";list.append(el);}
   updatePublishControls();
@@ -525,12 +552,18 @@ function renderPublishDrafts(selectAll=false){
 function selectedEdits(){
   return draftIds().filter(id=>selectedDraftIds.has(id)&&noteDrafts[id].text.trim()).map(id=>({id,base:noteDrafts[id].base,text:noteDrafts[id].text}));
 }
+function validPublishToken(value){return /^github_pat_[A-Za-z0-9_]+$/.test(value.trim());}
 function updatePublishControls(){
-  const chosen=selectedEdits(),conflicts=chosen.filter(e=>isDraftConflict(e.id));
+  const chosen=selectedEdits(),conflicts=chosen.filter(e=>isDraftConflict(e.id)),field=document.getElementById("githubAccessToken");
   document.getElementById("publishDraftCount").textContent="已选 "+chosen.length+" 条 · 草稿 "+draftIds().length+" 条"+(conflicts.length?" · 冲突 "+conflicts.length+" 条":"");
-  document.getElementById("publishSelectedNotes").disabled=publishing||!chosen.length||conflicts.length>0;
+  const validToken=validPublishToken(field.value);
+  const disabled=publishing||!chosen.length||conflicts.length>0||!validToken;
+  document.getElementById("publishSelectedNotes").disabled=disabled;
+  const hint=document.getElementById("publishAvailability");
+  hint.classList.toggle("blocked",disabled&&!publishing);
+  hint.textContent=publishing?"正在提交，请稍候。":!chosen.length?"请至少勾选一条非空编辑草稿。":conflicts.length?"角标 "+conflicts.map(e=>e.id.padStart(2,"0")).join("、")+" 的正式版已更新，需核对后点击【已核对，保留我的草稿】，或取消勾选先提交其他草稿。":!field.value.trim()?"请粘贴 GitHub 仓库授权凭证。":!validToken?"凭证格式不正确，请粘贴完整的 github_pat_ 开头的细粒度凭证。":"已选 "+chosen.length+" 条草稿，凭证格式正确，可以提交。";
   document.getElementById("exportEditedNotes").disabled=publishing||!chosen.length;
-  for(const id of ["draftSelectAll","draftSelectNone","refreshPublishedNotes","closePublishDialog","githubAccessToken"])document.getElementById(id).disabled=publishing;
+  for(const id of ["draftSelectAll","draftSelectNone","draftSelectClean","refreshPublishedNotes","closePublishDialog","githubAccessToken"])document.getElementById(id).disabled=publishing;
 }
 function setPublishResult(text,error=false){
   const el=document.getElementById("publishResult");el.textContent=text;el.classList.toggle("error",error);
@@ -545,6 +578,8 @@ publishDialog.addEventListener("cancel",e=>{if(publishing)e.preventDefault();});
 publishDialog.addEventListener("close",()=>{document.getElementById("githubAccessToken").value="";});
 document.getElementById("draftSelectAll").addEventListener("click",()=>renderPublishDrafts(true));
 document.getElementById("draftSelectNone").addEventListener("click",()=>{selectedDraftIds.clear();renderPublishDrafts(false);});
+document.getElementById("draftSelectClean").addEventListener("click",()=>{selectedDraftIds=new Set(draftIds().filter(id=>noteDrafts[id].text.trim()&&!isDraftConflict(id)));renderPublishDrafts(false);});
+for(const event of ["input","change","keyup"])document.getElementById("githubAccessToken").addEventListener(event,updatePublishControls);
 document.getElementById("refreshPublishedNotes").addEventListener("click",async()=>{
   publishing=true;updatePublishControls();setPublishResult("正在读取 GitHub 正式版……");
   const ok=await fetchPublishedNotes(false);publishing=false;renderPublishDrafts(false);refreshEditIndicators();
@@ -552,9 +587,9 @@ document.getElementById("refreshPublishedNotes").addEventListener("click",async(
 });
 document.getElementById("publishSelectedNotes").addEventListener("click",async()=>{
   const edits=selectedEdits(),field=document.getElementById("githubAccessToken");
-  if(publishing||!edits.length)return;
+  if(publishing||!edits.length||edits.some(e=>isDraftConflict(e.id))){updatePublishControls();return;}
   const token=field.value.trim();
-  if(!/^github_pat_[A-Za-z0-9_]+$/.test(token)){setPublishResult("请输入仅授权该仓库 Contents 读写权限的细粒度 GitHub 凭证。",true);field.focus();return;}
+  if(!validPublishToken(token)){setPublishResult("请输入仅授权该仓库 Contents 读写权限的细粒度 GitHub 凭证。",true);field.focus();return;}
   document.getElementById("publishCommitLink").hidden=true;field.value="";publishing=true;renderPublishDrafts(false);setPublishResult("正在校验 GitHub 身份、最新正式版并提交本批修改……");
   try{
     const r=await fetch("/api/weekly-notes",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({edits})});
