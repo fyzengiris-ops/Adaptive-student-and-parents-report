@@ -109,6 +109,10 @@ dialog::backdrop{background:#233d3030}dialog h3{margin:0 0 12px;font-size:17px}d
 .note-panel[data-placement="left"]::before{left:auto;right:-8px;transform:rotate(135deg)}
 .note-panel[data-placement="below"]::before{left:var(--arrow-x,28px);top:-8px;transform:rotate(45deg)}
 .note-panel[data-placement="above"]::before{left:var(--arrow-x,28px);top:auto;bottom:-8px;transform:rotate(225deg)}
+.note-panel::after{content:"";position:absolute;left:-13px;top:calc(var(--arrow-y,28px) - 12px);width:13px;height:38px;background:transparent}
+.note-panel[data-placement="left"]::after{left:auto;right:-13px}
+.note-panel[data-placement="below"]::after{left:calc(var(--arrow-x,28px) - 12px);top:-13px;width:38px;height:13px}
+.note-panel[data-placement="above"]::after{left:calc(var(--arrow-x,28px) - 12px);top:auto;bottom:-13px;width:38px;height:13px}
 .note-panel-head{display:flex;align-items:center;gap:9px;flex:0 0 auto;padding:13px 15px 11px;border-bottom:1px solid #e9eeeb;background:#fff;border-radius:12px 12px 0 0}
 .note-panel-number{display:inline-flex;justify-content:center;align-items:center;width:27px;height:27px;flex:0 0 27px;background:#ffef80;color:#654600;border-radius:5px;font-size:13px;font-weight:800}
 .note-panel-title{font-size:16px;line-height:1.45;font-weight:750;color:#283a31;margin:0;flex:1}
@@ -310,7 +314,7 @@ const levels={"未练习":"unpracticed","未掌握":"weak","初步掌握":"initi
 const levelLegend=["精通","熟练掌握","基本掌握","初步掌握","未掌握"];
 const app=document.getElementById("app"),review=document.getElementById("review"),toggle=document.getElementById("notesToggle"),dialog=document.getElementById("dialog");
 let mode=location.hash==="#weekly"?"weekly":"daily",page=1,dayOffset=0,weekOffset=0;
-function n(id){return mode==="weekly"?'<button type="button" class="note" data-note="'+id+'" aria-controls="notePanel" aria-expanded="false" title="'+notes[id][0]+'" aria-label="'+id+' '+notes[id][0]+'">'+String(id).padStart(2,"0")+'</button>':""}
+function n(id){return mode==="weekly"?'<button type="button" class="note" data-note="'+id+'" aria-controls="notePanel" aria-expanded="false" aria-label="'+id+' '+notes[id][0]+'">'+String(id).padStart(2,"0")+'</button>':""}
 function pill(s){return '<span class="badge '+(levels[s]||"")+'">'+s+'</span>'}
 function dateAt(base,delta){const d=new Date(base+"T12:00:00");d.setDate(d.getDate()+delta);return d}
 function md(d){return (d.getMonth()+1)+"月"+d.getDate()+"日"}
@@ -332,7 +336,7 @@ function barrage(){return '<div class="barrage">'+bubbles.map((row,i)=>'<div cla
 function weekly(){return '<section class="hero week-hero">'+controls()+'<div class="note-cluster" style="padding:0 18px">'+n(8)+'</div>'+barrage()+'<div class="note-cluster" style="padding:0 18px">'+[9,10,11,12,13,14,15].map(n).join("")+'</div></section><section class="panel"><div class="week-heading"><div class="subject-left"><span class="subject-banner">学科学情</span>'+n(16)+'</div><div><select aria-label="学科筛选"><option>英语</option></select>'+n(17)+'</div></div><h2 class="section-title">下周建议'+n(18)+n(19)+'</h2><p class="description"><span style="color:#24a8ec">●</span> 建议内容数据统计截止至2025年12月7日（周日）23:59:59，仅代表本周学习结果及知识点掌握度变化情况的综合建议。'+n(20)+'</p><div class="week-group"><div class="tip red"><b>🎯 重点关注'+n(21)+'</b><span>本周该部分知识点掌握状态出现下降，建议下周优先进行复习和巩固~</span></div>'+table(["学科","知识点","本周初始掌握度","本周最终掌握度"],focusRows,"recommendation",[23,24,25,26])+'</div><div class="week-group"><div class="tip orange"><b>💡 继续努力'+n(22)+'</b><span>知识点当前仍有继续巩固空间，建议下周继续学习或练习，进一步提升掌握状态。</span></div>'+table(["学科","知识点","本周初始掌握度","本周最终掌握度"],continueRows,"recommendation")+'</div><div class="knowledge-section"><div class="week-heading"><h2 class="section-title">知识点状态'+n(27)+'</h2><div class="legend"><button class="help" data-help="weekly">掌握程度<span>?</span></button>'+n(28)+''+levelLegend.map(pill).join("")+'</div></div><div class="info"><span style="color:#25a8e8">●</span> 以下是你12月1日—12月7日在当前学科练习过的所有知识点，可以查看本周初始、本周最终的掌握状态。'+n(29)+'</div>'+table(["学科","知识点名称","本周初始掌握度","本周最终掌握度","累计练习习题数"],page===1?weekRows:[],"knowledge",[30,31,35,36,37])+(page!==1?'<div class="empty">该页暂无原型示例数据</div>':"")+'<div class="note-cluster notes-only" aria-label="知识点浮层注释"><span style="font-size:12px;color:#8d9993">知识点浮层：</span>'+n(32)+n(33)+n(34)+'</div><div class="pagination"><span style="margin-right:12px"><select aria-label="知识点学科筛选"><option>英语</option></select>'+n(39)+'</span>'+n(38)+'<button data-page="'+(page-1)+'" '+(page===1?"disabled":"")+'>上一页</button>'+[1,2,3].map(p=>'<button class="'+(p===page?"active":"")+'" data-page="'+p+'">'+p+'</button>').join("")+'<button data-page="'+(page+1)+'" '+(page===3?"disabled":"")+'>下一页</button></div></div></section>'}
 
 const notePanel=document.getElementById("notePanel"),notePanelBody=document.getElementById("notePanelBody");
-let activeNoteAnchor=null;
+let activeNoteAnchor=null,activeNoteMode=null,noteCloseTimer=null;
 const nativeNotePopover=typeof notePanel.showPopover==="function";
 function formatNote(text){
   notePanelBody.replaceChildren();
@@ -349,9 +353,19 @@ function formatNote(text){
   }
   notePanelBody.scrollTop=0;
 }
+function cancelNoteClose(){
+  if(noteCloseTimer!==null){clearTimeout(noteCloseTimer);noteCloseTimer=null;}
+}
+function scheduleNoteClose(){
+  cancelNoteClose();
+  if(activeNoteMode!=="hover")return;
+  // Brief grace period bridges the visual gap between the marker and its bubble.
+  noteCloseTimer=setTimeout(()=>{noteCloseTimer=null;if(activeNoteMode==="hover")closeNote();},300);
+}
 function closeNote(restoreFocus=false){
+  cancelNoteClose();
   if(!activeNoteAnchor)return;
-  const previous=activeNoteAnchor;activeNoteAnchor=null;
+  const previous=activeNoteAnchor;activeNoteAnchor=null;activeNoteMode=null;
   previous.setAttribute("aria-expanded","false");
   if(nativeNotePopover&&notePanel.matches(":popover-open"))notePanel.hidePopover();
   notePanel.hidden=true;notePanel.style.visibility="";
@@ -386,12 +400,16 @@ function positionNote(){
   notePanel.style.setProperty("--arrow-x",Math.round(clamp(a.left+a.width/2-x-6,12,w-25))+"px");
   notePanel.style.visibility="visible";
 }
-function openNote(anchor){
+function openNote(anchor,interaction="hover"){
   const id=Number(anchor.dataset.note),value=notes[id];
   if(!value)return;
-  if(activeNoteAnchor===anchor){closeNote(true);return;}
+  cancelNoteClose();
+  if(activeNoteAnchor===anchor){
+    if(interaction==="hover")return;
+    closeNote(true);return;
+  }
   closeNote();
-  activeNoteAnchor=anchor;anchor.setAttribute("aria-expanded","true");
+  activeNoteAnchor=anchor;activeNoteMode=interaction;anchor.setAttribute("aria-expanded","true");
   document.getElementById("notePanelNumber").textContent=String(id).padStart(2,"0");
   document.getElementById("notePanelTitle").textContent=value[0];
   formatNote(value[1]);
@@ -399,8 +417,37 @@ function openNote(anchor){
   notePanel.style.visibility="hidden";notePanel.hidden=false;
   if(nativeNotePopover)notePanel.showPopover();
   positionNote();
-  notePanel.focus({preventScroll:true});
+  if(interaction!=="hover")notePanel.focus({preventScroll:true});
 }
+function hoverPointer(e){return e.pointerType==="mouse"||e.pointerType==="pen";}
+function handleNoteClick(anchor,e){
+  // Mouse/hovering pen already open the panel; clicking must not dismiss it.
+  // Touch and keyboard activation retain the tap/click fallback.
+  if(e.detail>0&&(e.pointerType==="mouse"||(!e.pointerType&&activeNoteAnchor===anchor&&activeNoteMode==="hover")||(e.pointerType==="pen"&&activeNoteMode==="hover"))){
+    openNote(anchor,"hover");return;
+  }
+  openNote(anchor,"activation");
+}
+document.addEventListener("pointerover",e=>{
+  if(!hoverPointer(e))return;
+  const anchor=e.target.closest?.("button[data-note]");
+  if(!anchor)return;
+  if(e.relatedTarget&&anchor.contains(e.relatedTarget))return;
+  openNote(anchor,"hover");
+});
+document.addEventListener("pointerout",e=>{
+  if(!hoverPointer(e)||activeNoteMode!=="hover"||!activeNoteAnchor)return;
+  const anchor=e.target.closest?.("button[data-note]");
+  if(anchor!==activeNoteAnchor)return;
+  if(e.relatedTarget&&(anchor.contains(e.relatedTarget)||notePanel.contains(e.relatedTarget)))return;
+  scheduleNoteClose();
+});
+notePanel.addEventListener("pointerenter",e=>{if(hoverPointer(e))cancelNoteClose();});
+notePanel.addEventListener("pointerleave",e=>{
+  if(!hoverPointer(e)||activeNoteMode!=="hover")return;
+  if(e.relatedTarget&&activeNoteAnchor?.contains(e.relatedTarget))return;
+  scheduleNoteClose();
+});
 document.getElementById("notePanelClose").addEventListener("click",()=>closeNote(true));
 document.addEventListener("pointerdown",e=>{
   if(activeNoteAnchor&&!notePanel.contains(e.target)&&!activeNoteAnchor.contains(e.target))closeNote();
@@ -416,11 +463,11 @@ dialog.addEventListener("cancel",e=>{if(activeNoteAnchor){e.preventDefault();clo
 function show(title,body){closeNote();document.getElementById("pointFields").hidden=true;document.getElementById("dialogTitle").textContent=title;const el=document.getElementById("dialogBody");el.textContent=body;el.scrollTop=0;dialog.showModal()}
 function render(){closeNote();app.classList.toggle("show-notes",mode==="weekly"&&toggle.checked);review.hidden=mode!=="weekly";const offset=mode==="daily"?dayOffset:weekOffset;if(offset!==0){app.innerHTML='<section class="hero '+(mode==="daily"?"day-hero":"week-hero")+'">'+controls()+'<div class="empty">该日期暂无原型示例数据</div></section><p class="demo">日期切换仅用于原型预览，实际周报生成及加载规则见角标注释。</p>'}else app.innerHTML=mode==="daily"?daily():weekly()}
 function changeMode(value){mode=value;page=1;location.hash=mode==="weekly"?"weekly":"daily";render();window.scrollTo(0,0)}
-app.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.mode){changeMode(b.dataset.mode);return}if(b.dataset.note){openNote(b);return}if(b.dataset.shift){if(mode==="daily")dayOffset+=Number(b.dataset.shift);else weekOffset+=Number(b.dataset.shift);render();return}if(b.dataset.page){page=Math.max(1,Math.min(3,Number(b.dataset.page)));render();return}if(b.dataset.help){show("掌握程度",mode==="weekly"?"掌握程度由低到高：未掌握、初步掌握、基本掌握、熟练掌握、精通。未练习表示没有历史掌握度结果，不属于有效掌握等级。各等级区间以配置后台为准。":"当前日报沿用截图中的掌握程度展示，具体等级说明待补充。");return}if(b.dataset.point){const r=(mode==="weekly"?weekRows:dayRows).find(x=>x[1]===b.dataset.point);if(mode==="weekly"){show(b.dataset.point,"");const fields=document.getElementById("pointFields");fields.innerHTML='<div style="margin-bottom:14px">当前掌握程度（示例）：'+pill(r[3])+n(32)+'</div><div style="margin-bottom:14px">考频：高频'+n(33)+'</div><div style="margin-bottom:14px"><button class="link" id="pointLearn">去学习</button>'+n(34)+'</div><p class="demo">当前掌握度与考频为原型示例，真实业务读取当前最新数据。</p>';fields.classList.toggle("show-notes",toggle.checked);fields.hidden=false;}else show(b.dataset.point,"掌握度："+r[2]+"\n考频：待补充\n去学习：原应用入口不在本次复原范围。");return}if(b.dataset.learn){show(b.dataset.learn,"再学一次：原应用学习页面不在本次复原范围。")}});
+app.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.mode){changeMode(b.dataset.mode);return}if(b.dataset.note){handleNoteClick(b,e);return}if(b.dataset.shift){if(mode==="daily")dayOffset+=Number(b.dataset.shift);else weekOffset+=Number(b.dataset.shift);render();return}if(b.dataset.page){page=Math.max(1,Math.min(3,Number(b.dataset.page)));render();return}if(b.dataset.help){show("掌握程度",mode==="weekly"?"掌握程度由低到高：未掌握、初步掌握、基本掌握、熟练掌握、精通。未练习表示没有历史掌握度结果，不属于有效掌握等级。各等级区间以配置后台为准。":"当前日报沿用截图中的掌握程度展示，具体等级说明待补充。");return}if(b.dataset.point){const r=(mode==="weekly"?weekRows:dayRows).find(x=>x[1]===b.dataset.point);if(mode==="weekly"){show(b.dataset.point,"");const fields=document.getElementById("pointFields");fields.innerHTML='<div style="margin-bottom:14px">当前掌握程度（示例）：'+pill(r[3])+n(32)+'</div><div style="margin-bottom:14px">考频：高频'+n(33)+'</div><div style="margin-bottom:14px"><button class="link" id="pointLearn">去学习</button>'+n(34)+'</div><p class="demo">当前掌握度与考频为原型示例，真实业务读取当前最新数据。</p>';fields.classList.toggle("show-notes",toggle.checked);fields.hidden=false;}else show(b.dataset.point,"掌握度："+r[2]+"\n考频：待补充\n去学习：原应用入口不在本次复原范围。");return}if(b.dataset.learn){show(b.dataset.learn,"再学一次：原应用学习页面不在本次复原范围。")}});
 app.addEventListener("change",e=>{if(e.target.id!=="dateInput"||!e.target.value)return;const base=mode==="daily"?"2026-12-18":"2025-12-07";const diff=Math.round((Date.parse(e.target.value)-Date.parse(base))/86400000);if(mode==="daily")dayOffset=diff;else weekOffset=Math.round(diff/7);render()});
 toggle.addEventListener("change",render);
 window.addEventListener("hashchange",()=>{const v=location.hash==="#weekly"?"weekly":"daily";if(v!==mode){mode=v;page=1;render()}});
-document.getElementById("pointFields").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.note){openNote(b);}else if(b.id==="pointLearn"){dialog.close();show("去学习","专项学习中心为原有应用页面，不在本次原型范围。")}});
+document.getElementById("pointFields").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.note){handleNoteClick(b,e);}else if(b.id==="pointLearn"){dialog.close();show("去学习","专项学习中心为原有应用页面，不在本次原型范围。")}});
 document.getElementById("close").onclick=()=>dialog.close();
 document.getElementById("back").onclick=()=>show("返回","应用首页及原有入口不在本次复原范围。");
 render();
