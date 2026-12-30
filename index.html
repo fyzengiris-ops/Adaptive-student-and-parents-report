@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>学生端 · 学习报告</title>
+<style>
+:root{--green:#5dcb91;--green-dark:#39b77d;--bg:#f4f5f9;--ink:#303539;--muted:#929a99;--line:#edf0ef}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"PingFang SC","Microsoft YaHei",Arial,sans-serif;font-size:15px}
+button,input,select{font:inherit}button{cursor:pointer;border:0;background:none;color:inherit}button:focus-visible,select:focus-visible{outline:2px solid #1689cb;outline-offset:2px}
+.tablet{max-width:1100px;margin:auto;min-height:100vh;background:var(--bg)}
+header{background:var(--green);color:white}
+.status{height:30px;display:flex;justify-content:space-between;align-items:center;padding:0 14px;font-size:14px;opacity:.94}
+.nav{height:50px;display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;padding:0 25px}
+.nav h1{font-size:21px;font-weight:500;margin:0;text-align:center;white-space:nowrap}
+.back{justify-self:start;padding:8px 0;font-size:16px}
+main{padding:16px 25px 28px}
+.hero{border-radius:7px;position:relative;overflow:hidden}
+.day-hero{background:linear-gradient(180deg,#a8ffdb 0%,#dcffef 60%,#fff 100%);padding-bottom:34px}
+.controls{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px 20px 0;position:relative;z-index:2}
+.tabs{display:inline-flex;align-items:center;padding:3px;background:#78d6a5;border:2px solid #a5efd0;border-radius:7px;gap:2px}
+.tabs button{min-width:68px;padding:8px 15px;border-radius:4px;color:white;white-space:nowrap;font-weight:600}
+.tabs button[aria-selected=true]{background:#fff;color:#54c18a;box-shadow:0 1px 3px #3b9d6d33}
+.date-controls{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.date-controls button,.date-label{background:#fff;border:1px solid #eee;border-radius:4px;height:40px;display:flex;align-items:center;justify-content:center}
+.date-controls button{width:28px;font-size:22px;color:#666}
+.date-label{padding:0 12px;position:relative;gap:8px}
+.date-label input{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}
+.date-label input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+.hero-art{position:relative;height:208px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;isolation:isolate}
+.hero-art:before{content:"";position:absolute;inset:-75px 15% 0;clip-path:polygon(38% 0,62% 0,93% 100%,7% 100%);background:linear-gradient(#ffffff50,#ffffff20);z-index:-1}
+.hero-art h2{margin:0 0 3px;font-size:30px;font-weight:900;color:#073d29;letter-spacing:1px}
+.robot{width:148px;height:152px;filter:drop-shadow(0 4px 4px #549e7527)}
+.confetti{position:absolute;inset:0;pointer-events:none}
+.confetti i{position:absolute;width:15px;height:8px;border-radius:0 0 80% 80%;transform:rotate(var(--r));background:var(--c)}
+.achievement{position:relative;width:66%;margin:4px auto 0;background:#ffffffd9;border:1px solid #fff;border-radius:14px;padding:47px 30px 20px;box-shadow:0 5px 14px #5e9b7310}
+.ribbon{position:absolute;left:50%;top:-1px;transform:translateX(-50%);background:linear-gradient(90deg,#52c78b,#72d5a4);padding:6px 22px;color:white;font-size:18px;white-space:nowrap;clip-path:polygon(0 0,100% 0,94% 100%,6% 100%);border-radius:0 0 8px 8px}
+.result{display:grid;grid-template-columns:1.05fr 1.2fr 1.2fr;align-items:center;background:#fff9e5;border:1px solid #f7e5b6;border-radius:7px;overflow:hidden;min-height:48px}
+.result-title{padding:12px;background:#ffe6b2;font-weight:700;color:#67431d;white-space:nowrap}
+.result .metric-inline{text-align:center;font-size:13px;color:#929188;white-space:nowrap}
+.result strong{margin-left:8px;color:#242a27;font-size:19px}
+.metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:11px}
+.metric-card{border:1px solid #ecf0ed;border-radius:8px;overflow:hidden;background:#fff}
+.metric-title{background:#effcf5;padding:8px 16px;font-weight:600}
+.metric-body{display:grid;grid-template-columns:1fr 1fr;padding:10px 0}
+.metric-body>div{padding:0 15px;min-width:0}
+.metric-body>div+div{border-left:1px solid #e7e9e8}
+.metric-label{font-size:13px;color:#969a98;margin-bottom:5px}
+.metric-number{font-weight:800;font-size:19px;color:#272b2a;white-space:nowrap}
+.change{font-size:13px;font-weight:400;margin-left:5px}.up{color:#61c8a0}.down{color:#ef777e}
+.quote{text-align:center;font-family:KaiTi,STKaiti,serif;font-size:16px;letter-spacing:2px;margin:18px 0 3px}
+.panel{background:#fff;border-radius:7px;padding:18px 20px 24px;margin-top:20px}
+.panel-top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:20px}
+.subject-banner{position:relative;display:inline-flex;align-items:center;background:linear-gradient(90deg,#58ca90,#76dca6);color:#fff;font-size:18px;font-weight:600;padding:7px 25px;border-radius:3px;margin-left:-27px}
+.subject-banner:after{content:"";position:absolute;right:-4px;top:5px;bottom:-3px;background:#a2eac8;width:10px;border-radius:3px}
+.subject-left{display:flex;align-items:center;gap:22px}
+.help{font-size:13px;color:#555;white-space:nowrap;padding:3px 0}
+.help span{display:inline-flex;border:1px solid #8b9190;border-radius:50%;width:14px;height:14px;align-items:center;justify-content:center;margin-left:4px;font-size:10px}
+select{border:0;background:transparent;color:#666;padding:4px 5px}
+.section-title{display:flex;align-items:center;gap:8px;font-weight:700;margin:0 0 13px;font-size:17px}
+.section-title:before{content:"";display:inline-block;width:4px;height:17px;border-radius:3px;background:var(--green)}
+.info{border:1px solid #9bd8bf;background:#effdf6;border-radius:6px;padding:10px 12px;font-size:13px;line-height:1.6;margin:0 0 12px}
+.info-icon{color:#7d9b92;margin-right:6px}
+table{width:100%;border-collapse:collapse;table-layout:fixed;text-align:center;font-size:14px}
+th{background:#f4f4f4;color:#535958;font-weight:500;padding:14px 5px;line-height:1.5}
+th:first-child{border-radius:4px 0 0 4px;width:13%}th:last-child{border-radius:0 4px 4px 0}
+td{padding:19px 5px;border-bottom:1px solid #f0f1f0;color:#626966;line-height:1.5}
+.knowledge-table th:nth-child(2){width:30%;text-align:left;padding-left:20px}
+.knowledge-table td:nth-child(2){text-align:left;padding-left:20px}
+.link{color:#62c79a;font:inherit;padding:0}
+.badge{display:inline-block;border-radius:30px;padding:2px 9px;font-size:12px;white-space:nowrap}
+.weak{background:#fce9e8;color:#e47d80}.initial{background:#fae7f2;color:#d877ad}.fair{background:#fff3df;color:#eab65d}.good{background:#e8f5fe;color:#55ade4}.excellent{background:#e9f9ef;color:#62c29a}
+.advice{margin-top:31px}
+.description{font-size:13px;line-height:1.7;color:#959a99;margin:0 0 12px}
+.tip{display:flex;align-items:center;gap:12px;border:1px solid;border-radius:6px;padding:10px 12px;margin:0 0 10px;line-height:1.55;font-size:13px}
+.tip b{font-size:17px;white-space:nowrap}.tip.blue{background:#e7f5ff;border-color:#80c4eb}.tip.blue b{color:#2297dc}
+.tip.red{background:#fff0ee;border-color:#efaaaa}.tip.red b{color:#ef5357}
+.tip.orange{background:#fff5e4;border-color:#f4c676}.tip.orange b{color:#f3a019}
+.week-hero{background:linear-gradient(180deg,#fff1ca,#fffdf7);padding-bottom:15px}
+.barrage{margin-top:30px;display:grid;gap:19px;overflow:hidden;padding:0 0 10px}
+.barrage-row{display:flex;align-items:center;gap:24px;width:max-content;transform:translateX(var(--offset));min-height:61px}
+.bubble{border:1px solid #efeee3;box-shadow:0 2px 4px #b9ac8920;background:#fffffff0;border-radius:40px;padding:12px 18px;display:flex;align-items:center;gap:10px;white-space:nowrap;font-size:16px}
+.bubble .emoji{font-size:32px}.bubble strong{font-size:22px;font-weight:800;color:#222}
+.week-group+.week-group{margin-top:20px}
+.week-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.week-heading .section-title{margin:0}
+.legend{font-size:12px;color:#666;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:3px}
+.pagination{display:flex;justify-content:flex-end;align-items:center;margin-top:14px;gap:0}
+.pagination button{height:34px;min-width:42px;border:1px solid #8dc8df;color:#249cc7;margin-left:-1px;background:#fff}
+.pagination button:first-child,.pagination button:last-child{padding:0 13px;border-radius:4px 0 0 4px}
+.pagination button:last-child{border-radius:0 4px 4px 0}
+.pagination button.active{background:#00afe3;color:white;border-color:#00afe3}
+.pagination button:disabled{opacity:.55;cursor:default}
+.note{display:none;vertical-align:super;align-items:center;justify-content:center;padding:0 3px;margin-left:3px;min-width:15px;height:16px;border-radius:2px;background:#fff36a;color:#453d00;font:bold 11px/1 Arial;box-shadow:0 1px 3px #0002;position:relative;z-index:3}
+.show-notes .note{display:inline-flex}
+.note-cluster{display:flex;justify-content:flex-end;gap:4px;min-height:0}.note-cluster .note{margin-top:5px}
+.review-control{position:fixed;right:14px;bottom:14px;z-index:5;display:flex;align-items:center;gap:6px;background:#fff;border:1px solid #dce8e1;border-radius:20px;padding:7px 12px;color:#556960;font-size:12px;box-shadow:0 2px 8px #0001}
+.review-control input{accent-color:#4fc488}
+dialog{border:1px solid #e0e7e3;border-radius:12px;width:min(420px,90vw);padding:20px;box-shadow:0 8px 30px #0002;color:#333}
+dialog::backdrop{background:#233d3030}dialog h3{margin:0 0 12px;font-size:17px}dialog p{font-size:14px;line-height:1.7;white-space:pre-line}dialog .close{display:block;margin-left:auto;background:#59c78e;color:#fff;border-radius:5px;padding:7px 18px}
+.empty{text-align:center;padding:36px;color:#999}.demo{font-size:12px;color:#88938e;margin:8px 0}
+[hidden]{display:none!important}
+@media(max-width:750px){main{padding:12px 12px 24px}.achievement{width:86%;padding:40px 14px 18px}.hero-art{height:190px}.controls{padding:12px 10px 0;gap:6px}.tabs button{min-width:53px;padding:7px 10px}.date-controls{gap:4px}.date-label{padding:0 7px;font-size:13px}.date-controls button{width:24px}.panel{padding:15px 10px 20px}.subject-banner{margin-left:-16px;padding:6px 15px}.subject-left{gap:10px}table{font-size:12px}th,td{padding:13px 3px}.knowledge-table th:nth-child(2),.knowledge-table td:nth-child(2){padding-left:5px}.metric-title{padding:7px 8px}.metric-body>div{padding:0 7px}.metric-number{font-size:16px}.change{font-size:11px}.result-title{padding:10px 6px;font-size:13px}.result strong{font-size:16px;margin-left:3px}.result .metric-inline{font-size:12px}.tip{gap:6px}.tip b{font-size:15px}}
+</style>
+</head>
+<body>
+<div class="tablet">
+<header><div class="status"><span>10:53</span><span>◈　◔　▱ 37%</span></div><div class="nav"><button class="back" id="back">❮ 返回</button><h1>学习报告</h1><span></span></div></header>
+<main id="app"></main>
+<label class="review-control" id="review" hidden><input type="checkbox" id="notesToggle" checked>业务角标</label>
+<dialog id="dialog"><h3 id="dialogTitle"></h3><p id="dialogBody"></p><button class="close" id="close">关闭</button></dialog>
+</div>
+<script>
+// 仅为产品原型：截图数据与旧周报等级原样保留，不实现真实统计规则。
+// 角标编号与原周报截图一致；后续确认的规则集中维护在 notes 对象。
+const notes={
+1:["日报 / 周报切换","待补充原有切换规则"],2:["日周报告切换补充规则","原图标记位置，具体内容待确认"],3:["周报日期范围","待确认"],4:["上一周","待确认"],5:["下一周","待确认"],6:["周报日期状态（原标记6）","具体规则待确认"],7:["周报日期状态（原标记7）","具体规则待确认"],8:["成就弹幕展示","待确认"],9:["视频学习弹幕","待确认"],10:["知识卡片弹幕","待确认"],11:["答题数弹幕","待确认"],12:["正确率弹幕","待确认"],13:["新掌握弹幕","待确认"],14:["等级突破弹幕","待确认"],15:["成就文案规则","待确认"],16:["学科学情","待确认"],17:["学科筛选","待确认"],18:["下周建议","待确认"],19:["下周建议候选知识点","待确认"],20:["建议生成时间及说明","待确认"],21:["重点关注","待确认"],22:["继续努力","待确认"],23:["学科","待确认"],24:["知识点","待确认"],25:["本周初始掌握度","待确认"],26:["本周学后掌握度","待确认"],27:["知识点状态","待确认"],28:["掌握程度","待更新等级及规则"],29:["知识点状态说明","待确认"],30:["学科","待确认"],31:["知识点名称","待确认"],32:["掌握度","待确认"],33:["考频","待确认"],34:["去学习","待确认"],35:["本周学前掌握度","待确认"],36:["本周学后掌握度","待确认"],37:["累计练习习题数","待确认"],38:["分页器","待确认"],39:["学科筛选","待确认"]
+};
+const dayRows=[["数学","正数和负数","初步掌握","未掌握",104],["数学","有理数的大小比较","未掌握","未掌握",23],["数学","绝对值","未掌握","未掌握",27]];
+const weekRows=[["英语","定语从句","优秀","较弱",2],["英语","重点词汇","优秀","较弱",2],["英语","词汇搭配","优秀","一般",2],["英语","语法专项","优秀","良好",2],["英语","状语从句","优秀","优秀",2]];
+const focusRows=[["英语","间接引语","较弱","较弱"],["英语","副词短语","一般","较弱"]];
+const continueRows=[["英语","间接引语","一般","良好"],["英语","副词短语","一般","良好"]];
+const levels={"未掌握":"weak","初步掌握":"initial","较弱":"weak","一般":"fair","良好":"good","优秀":"excellent"};
+const app=document.getElementById("app"),review=document.getElementById("review"),toggle=document.getElementById("notesToggle"),dialog=document.getElementById("dialog");
+let mode=location.hash==="#weekly"?"weekly":"daily",page=1,dayOffset=0,weekOffset=0;
+function n(id){return mode==="weekly"?'<button type="button" class="note" data-note="'+id+'" title="'+notes[id][0]+'" aria-label="'+id+' '+notes[id][0]+'">'+String(id).padStart(2,"0")+'</button>':""}
+function pill(s){return '<span class="badge '+(levels[s]||"")+'">'+s+'</span>'}
+function dateAt(base,delta){const d=new Date(base+"T12:00:00");d.setDate(d.getDate()+delta);return d}
+function md(d){return (d.getMonth()+1)+"月"+d.getDate()+"日"}
+function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function dateText(){if(mode==="daily"){const d=dateAt("2026-12-18",dayOffset);return md(d)+" 周"+"日一二三四五六"[d.getDay()]}return md(dateAt("2025-11-30",weekOffset*7))+"–"+md(dateAt("2025-12-07",weekOffset*7))}
+function controls(){return '<div class="controls"><div><div class="tabs" role="tablist" aria-label="报告类型"><button role="tab" data-mode="daily" aria-selected="'+(mode==="daily")+'">日报</button><button role="tab" data-mode="weekly" aria-selected="'+(mode==="weekly")+'">周报</button></div>'+n(1)+n(2)+'</div><div class="date-controls"><button data-shift="-1" aria-label="上一'+(mode==="daily"?"日":"周")+'">‹</button>'+n(4)+'<label class="date-label">▦ <span>'+dateText()+'</span> ▾<input type="date" aria-label="选择日期" id="dateInput" value="'+iso(mode==="daily"?dateAt("2026-12-18",dayOffset):dateAt("2025-12-07",weekOffset*7))+'"></label>'+n(3)+'<button data-shift="1" aria-label="下一'+(mode==="daily"?"日":"周")+'">›</button>'+n(5)+n(6)+n(7)+'</div></div>'}
+function table(headers,rows,kind,ids=[]){return '<table class="'+(kind==="knowledge"?"knowledge-table":"")+'"><thead><tr>'+headers.map((h,i)=>'<th scope="col">'+h+(ids[i]?n(ids[i]):"")+'</th>').join("")+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map((v,i)=>{let content=v;if(i===1&&kind==="knowledge")content='<button class="link" data-point="'+v+'">'+v+'</button>';else if(i===1&&kind==="recommendation")content=v;else if(i>=2&&levels[v])content=pill(v);else if(v==="再学一次")content='<button class="link" data-learn="'+r[1]+'">再学一次</button>';return '<td>'+content+'</td>'}).join("")+'</tr>').join("")+'</tbody></table>'}
+const robot='<svg class="robot" viewBox="0 0 160 160" aria-label="绿色庆祝机器人插画" role="img"><defs><linearGradient id="shell" x2="1" y2="1"><stop stop-color="#c4f96a"/><stop offset="1" stop-color="#39bc72"/></linearGradient><linearGradient id="face" x2="0" y2="1"><stop stop-color="#18352f"/><stop offset="1" stop-color="#071f20"/></linearGradient></defs><g stroke-linecap="round" stroke-linejoin="round"><path d="M81 33 Q77 15 90 10" fill="none" stroke="#6acd55" stroke-width="6"/><ellipse cx="73" cy="12" rx="11" ry="7" fill="#8fe46a" transform="rotate(35 73 12)"/><ellipse cx="91" cy="10" rx="10" ry="7" fill="#66ce51" transform="rotate(-30 91 10)"/><path d="M48 75 Q20 80 33 107 L45 100" fill="none" stroke="#6ed653" stroke-width="12"/><path d="M117 74 Q140 80 140 60" fill="none" stroke="#6bd45c" stroke-width="12"/><path d="M132 63 L132 43 Q138 32 143 46 L143 51 L152 51 Q158 61 150 70 L140 75Z" fill="#81de65" stroke="#50b94b" stroke-width="2"/><path d="M66 109 L62 132 M96 109 L99 132" stroke="#5abf64" stroke-width="10"/><path d="M63 129 Q47 124 45 137 Q44 145 69 145 L73 133Z" fill="#ec5148"/><path d="M98 129 Q112 126 118 138 Q122 147 94 146 L90 134Z" fill="#ec5148"/><path d="M45 141 Q59 148 71 141 M94 142 Q107 148 118 141" fill="none" stroke="#fff" stroke-width="5"/><rect x="39" y="29" width="86" height="84" rx="23" fill="url(#shell)" stroke="#8ee86a" stroke-width="3" transform="rotate(-5 82 71)"/><rect x="48" y="38" width="69" height="64" rx="16" fill="url(#face)" transform="rotate(-5 82 71)"/><path d="M58 59 L71 65 L58 72 M87 62 Q96 52 106 63 M72 79 Q82 91 94 78" fill="none" stroke="#61f2b7" stroke-width="4"/></g></svg>';
+function confetti(){const parts=[[20,35,"#91d735",-45],[33,65,"#f6ce46",-35],[40,6,"#74d940",-50],[63,4,"#e85c5d",30],[70,32,"#70bf42",-30],[84,63,"#fbd24b",38],[57,72,"#c278e8",25],[70,93,"#f05a4a",25],[30,40,"#7ccbe8",30]];return '<div class="confetti">'+parts.map(p=>'<i style="left:'+p[0]+'%;top:'+p[1]+'%;--c:'+p[2]+';--r:'+p[3]+'deg"></i>').join("")+'</div>'}
+function metric(name,icon,items){return '<div class="metric-card"><div class="metric-title">'+icon+' '+name+'</div><div class="metric-body">'+items.map(x=>'<div><div class="metric-label">'+x[0]+'</div><div class="metric-number">'+x[1]+(x[2]?'<span class="change '+x[3]+'">'+x[2]+'</span>':"")+'</div></div>').join("")+'</div></div>'}
+function daily(){return '<section class="hero day-hero">'+controls()+'<div class="hero-art">'+confetti()+'<h2>你的突破太赞啦！</h2>'+robot+'</div><div class="achievement"><div class="ribbon">❧　成就明细　❧</div><div class="result"><div class="result-title">🏆 学习结果</div><div class="metric-inline">新掌握 <strong>0个</strong></div><div class="metric-inline">等级突破 <strong>1次</strong></div></div><div class="metric-grid">'+metric("资源学习","📖",[["视频课程","0个"],["知识点卡片","0个","-1个 ↓","down"]])+metric("题目练习","📄",[["答题数量","9题","8题 ↑","up"],["正确率","33%","-67% ↓","down"]])+'</div><div class="quote">会当凌绝顶，一览众山小。</div></div></section><section class="panel"><div class="panel-top"><div class="subject-left"><span class="subject-banner">学科学情</span><button class="help" data-help="daily">掌握程度<span>?</span></button></div><select aria-label="学科"><option>数学</option></select></div><h2 class="section-title">知识点状态</h2><div class="info"><span class="info-icon">●</span>以下是你12月18日（周五）练习过的所有知识点，可以查看学前、学后的掌握度变化</div>'+table(["学科","知识点名称","学后掌握度","学前掌握度","累计练习习题数"],dayRows,"knowledge")+'<div class="advice"><h2 class="section-title">行动建议</h2><p class="description">以下建议基于当日的学习情况及知识点掌握度变化生成，供学习参考（数据统计截至2026年12月18日（周五）23:59:59）。</p><div class="tip blue"><b>▣ 再学一次</b><span>以下知识点可以再次学习，加深理解后再进行练习~</span></div>'+table(["学科","知识点","当前掌握度","操作"],dayRows.map(r=>[r[0],r[1],r[2],"再学一次"]),"recommendation")+'</div></section>'}
+const bubbles=[
+[["","位于学习天数榜的 第 <strong>10</strong> 名！"],["🎉","你超厉害的！这周你累计答对了 <strong>101</strong> 道题！最终位于学习天数榜的 第 <strong>1</strong> 名！"],["🥳","你真棒！"]],
+[["","最终位于学习天数榜的 第 <strong>1</strong> 名！"],["😎","你超棒的！这周你已经连续学习 <strong>4</strong> 天了！最终位于学习天数榜的 第 <strong>3</strong> 名！"],["✨","你表现的令人惊艳！这周"]],
+[["","连续学习 <strong>5</strong> 天了！位于学习天数榜的 第 <strong>1</strong> 名！"],["👏","你超棒的！这周你连续学习 <strong>5</strong> 天了！最终位于学习天数榜的 第 <strong>2</strong> 名！"],["🌼","继续加油！"]],
+[["","你已经连续学习 <strong>3</strong> 天了！位于学习天数榜的 第 <strong>1</strong> 名！"],["🤩","你已经连续学习 <strong>3</strong> 天了！位于学习天数榜的 第 <strong>1</strong> 名！"],["🥳","你超棒的！"]]
+];
+function barrage(){return '<div class="barrage">'+bubbles.map((row,i)=>'<div class="barrage-row" style="--offset:-'+[55,230,170,65][i]+'px">'+row.map(b=>'<div class="bubble">'+(b[0]?'<span class="emoji">'+b[0]+'</span>':"")+'<span>'+b[1]+'</span></div>').join("")+'</div>').join("")+'</div>'}
+function weekly(){return '<section class="hero week-hero">'+controls()+'<div class="note-cluster" style="padding:0 18px">'+n(8)+'</div>'+barrage()+'<div class="note-cluster" style="padding:0 18px">'+[9,10,11,12,13,14,15].map(n).join("")+'</div></section><section class="panel"><div class="week-heading"><div class="subject-left"><span class="subject-banner">学科学情</span>'+n(16)+'</div><div><select aria-label="学科筛选"><option>英语</option></select>'+n(17)+'</div></div><h2 class="section-title">下周建议'+n(18)+n(19)+'</h2><p class="description"><span style="color:#24a8ec">●</span> 建议内容生成于2025年11月30日（周日）23:59:59，仅代表对这一日学习结果的建议。'+n(20)+'</p><div class="week-group"><div class="tip red"><b>🎯 重点关注'+n(21)+'</b><span>本周该部分知识点掌握状态出现下降，建议下周优先进行复习和巩固~</span></div>'+table(["学科","知识点","本周初始掌握度","本周学后掌握度"],focusRows,"recommendation")+'</div><div class="week-group"><div class="tip orange"><b>💡 继续努力'+n(22)+'</b><span>知识点当前仍有继续巩固空间，建议下周继续学习或练习，进一步提升掌握状态。</span></div>'+table(["学科","知识点","本周初始掌握度","本周学后掌握度"],continueRows,"recommendation",[23,24,25,26])+'</div></section><section class="panel"><div class="week-heading"><h2 class="section-title">知识点状态'+n(27)+'</h2><div class="legend"><button class="help" data-help="weekly">掌握程度<span>?</span></button>'+n(28)+'<span><i class="dot" style="background:#62c89c"></i>优秀</span><span><i class="dot" style="background:#239bed"></i>良好</span><span><i class="dot" style="background:#f3a11b"></i>一般</span><span><i class="dot" style="background:#f05a60"></i>较弱</span></div></div><div class="info"><span style="color:#25a8e8">●</span> 以下是你12月1日—12月7日在当前学科练习过的所有知识点，可以查看本周初始、本周最终的掌握状态。'+n(29)+'</div>'+table(["学科","知识点名称","本周学前掌握度","本周学后掌握度","累计练习习题数"],page===1?weekRows:[],"knowledge",[30,31,35,36,37])+(page!==1?'<div class="empty">该页暂无原型示例数据</div>':"")+'<div class="note-cluster">'+n(32)+n(33)+n(34)+'</div><div class="pagination"><span style="margin-right:12px"><select aria-label="知识点学科筛选"><option>英语</option></select>'+n(39)+'</span>'+n(38)+'<button data-page="'+(page-1)+'" '+(page===1?"disabled":"")+'>上一页</button>'+[1,2,3].map(p=>'<button class="'+(p===page?"active":"")+'" data-page="'+p+'">'+p+'</button>').join("")+'<button data-page="'+(page+1)+'" '+(page===3?"disabled":"")+'>下一页</button></div></section>'}
+function show(title,body){document.getElementById("dialogTitle").textContent=title;document.getElementById("dialogBody").textContent=body;dialog.showModal()}
+function render(){app.classList.toggle("show-notes",mode==="weekly"&&toggle.checked);review.hidden=mode!=="weekly";const offset=mode==="daily"?dayOffset:weekOffset;if(offset!==0){app.innerHTML='<section class="hero '+(mode==="daily"?"day-hero":"week-hero")+'">'+controls()+'<div class="empty">该日期暂无原型示例数据</div></section><p class="demo">日期切换仅用于预览交互，实际报告生成规则待确认。</p>'}else app.innerHTML=mode==="daily"?daily():weekly()}
+function changeMode(value){mode=value;page=1;location.hash=mode==="weekly"?"weekly":"daily";render();window.scrollTo(0,0)}
+app.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.mode){changeMode(b.dataset.mode);return}if(b.dataset.note){const id=Number(b.dataset.note),v=notes[id];show(String(id).padStart(2,"0")+" · "+v[0],v[1]);return}if(b.dataset.shift){if(mode==="daily")dayOffset+=Number(b.dataset.shift);else weekOffset+=Number(b.dataset.shift);render();return}if(b.dataset.page){page=Math.max(1,Math.min(3,Number(b.dataset.page)));render();return}if(b.dataset.help){show("掌握程度",mode==="weekly"?"当前保留原周报示例等级：优秀、良好、一般、较弱。具体等级及规则待后续确认。":"当前日报沿用截图中的掌握程度展示，具体等级说明待补充。");return}if(b.dataset.point){const r=(mode==="weekly"?weekRows:dayRows).find(x=>x[1]===b.dataset.point);show(b.dataset.point,"掌握度："+(mode==="weekly"?r[3]:r[2])+"\n考频：待补充\n去学习：原应用入口不在本次复原范围。");return}if(b.dataset.learn){show(b.dataset.learn,"再学一次：原应用学习页面不在本次复原范围。")}});
+app.addEventListener("change",e=>{if(e.target.id!=="dateInput"||!e.target.value)return;const base=mode==="daily"?"2026-12-18":"2025-12-07";const diff=Math.round((Date.parse(e.target.value)-Date.parse(base))/86400000);if(mode==="daily")dayOffset=diff;else weekOffset=Math.round(diff/7);render()});
+toggle.addEventListener("change",render);
+window.addEventListener("hashchange",()=>{const v=location.hash==="#weekly"?"weekly":"daily";if(v!==mode){mode=v;page=1;render()}});
+document.getElementById("close").onclick=()=>dialog.close();
+document.getElementById("back").onclick=()=>show("返回","应用首页及原有入口不在本次复原范围。");
+render();
+</script>
+</body>
+</html>
