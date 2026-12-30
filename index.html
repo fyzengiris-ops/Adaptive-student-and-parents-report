@@ -192,8 +192,14 @@ dialog::backdrop{background:#233d3030}dialog h3{margin:0 0 12px;font-size:17px}d
 .note-edit-toggle{font-size:13px;font-weight:700;color:#336bac;background:#eaf3ff;padding:6px 8px;border-radius:5px;white-space:nowrap}
 .note-edit-toggle:hover{background:#ddedff}
 .note-edit-editor{display:flex;flex-direction:column;min-height:0;flex:1;padding:10px 13px 7px;overflow:hidden;background:white}
-.note-edit-editor textarea{flex:1;min-height:180px;height:min(45vh,420px);width:100%;resize:none;padding:10px;border:1px solid #b9d2ef;border-radius:7px;outline:none;color:#333f4b;font-size:14px;line-height:1.65;font-family:inherit}
-.note-edit-editor textarea:focus{outline:2px solid #8eb8eb}
+.note-rich-edit{flex:1;min-height:180px;height:min(45vh,420px);width:100%;overflow:auto;overscroll-behavior:contain;padding:10px;border:1px solid #b9d2ef;border-radius:7px;outline:none;background:#fff;color:#333f4b;font-size:14px;line-height:1.65;font-family:inherit;white-space:pre-wrap;overflow-wrap:anywhere}
+.note-rich-edit:empty::before{content:"请输入业务逻辑正文";color:#8a98a0;pointer-events:none}
+.note-rich-edit strong,.note-rich-edit b,.note-panel-body strong,.note-panel-body b,.note-edit-reference strong,.publish-draft-card pre strong{font-weight:750}
+.note-edit-toolbar{display:flex;align-items:center;gap:9px;margin:0 0 7px;color:#7890a5;font-size:12px;flex-shrink:0}
+.note-bold-btn{display:inline-flex;align-items:center;justify-content:center;width:30px;height:29px;font-weight:800;font-size:15px;border:1px solid #ceddeb;border-radius:5px;background:#fff;color:#365a82}
+.note-bold-btn[aria-pressed="true"]{background:#ddecff;color:#205fba;border-color:#8db7e9}
+.note-bold-btn:hover{background:#eaf3ff}
+.note-rich-edit:focus{outline:2px solid #8eb8eb}
 .note-edit-label{font-size:12px;font-weight:650;color:#35669a;margin:0 0 6px}
 .note-edit-hint{font-size:12px;line-height:1.4;color:#7a8da1;margin:5px 0}
 .note-edit-warning{background:#fff7d9;color:#855009;border:1px solid #e9c875;border-radius:6px;padding:7px 9px;font-size:12px;margin-bottom:8px;line-height:1.5}
@@ -232,7 +238,8 @@ dialog::backdrop{background:#233d3030}dialog h3{margin:0 0 12px;font-size:17px}d
   <section class="note-edit-editor" id="noteEditEditor" hidden aria-label="编辑业务注释">
   <div id="noteEditConflict" class="note-edit-warning" hidden>此角标的正式注释已更新，草稿基线不一致。请对照正式版后选择是否保留草稿。</div>
   <div class="note-edit-label">编辑业务逻辑（输入即自动保存在本地草稿）</div>
-  <textarea id="noteEditText" aria-label="编辑业务逻辑正文" spellcheck="false"></textarea>
+  <div class="note-edit-toolbar"><button type="button" id="noteBoldButton" class="note-bold-btn" aria-label="加粗或取消加粗" aria-pressed="false" title="Ctrl+B / ⌘B">B</button><span>选中文字 · Ctrl+B 加粗 / 取消加粗</span></div>
+  <div id="noteEditText" class="note-rich-edit" contenteditable="true" role="textbox" aria-multiline="true" aria-label="编辑业务逻辑正文" spellcheck="false"></div>
   <div class="feedback-editor-tools"><button id="finishNoteEdit" type="button" class="feedback-primary">完成编辑 · 预览</button><button id="togglePublishedRef" type="button" class="feedback-secondary">对照正式版</button><button id="rebaseNoteDraft" type="button" class="feedback-secondary" hidden>保留草稿并更新基线</button><button id="discardNoteDraft" type="button" class="feedback-mini danger">放弃草稿</button></div>
   <pre class="note-edit-reference" id="publishedNoteRef" hidden></pre><div class="note-edit-hint" id="noteEditHint">未提交的修改只在此浏览器显示，正式版本不变。</div>
 </section>
@@ -365,9 +372,105 @@ function prepareNoteEdit(id){
   document.getElementById("togglePublishedRef").textContent="对照正式版";
   previewNote();
 }
+
+/* The data model keeps safe inline bold markers **...**; never render stored HTML. */
+function appendInlineBold(target,text){
+  const value=String(text??"");let offset=0;
+  for(const m of value.matchAll(/\*\*([^\n]+?)\*\*/g)){
+    if(m.index>offset)target.append(document.createTextNode(value.slice(offset,m.index)));
+    const strong=document.createElement("strong");strong.textContent=m[1];target.append(strong);offset=m.index+m[0].length;
+  }
+  if(offset<value.length)target.append(document.createTextNode(value.slice(offset)));
+}
+function renderRichText(target,text){
+  target.replaceChildren();
+  String(text??"").replace(/\r\n?/g,"\n").split("\n").forEach((line,i)=>{
+    if(i>0)target.append(document.createTextNode("\n"));
+    appendInlineBold(target,line);
+  });
+}
+function writeNoteEditor(text){
+  noteEditText.replaceChildren();
+  String(text??"").replace(/\r\n?/g,"\n").split("\n").forEach(line=>{
+    const row=document.createElement("div");
+    if(line)appendInlineBold(row,line);else row.append(document.createElement("br"));
+    noteEditText.append(row);
+  });
+}
+/* Serialize the browser's contenteditable DOM to text plus safe bold spans. */
+function readNoteEditor(){
+  const lines=[[]];
+  const current=()=>lines[lines.length-1];
+  function newline(){lines.push([]);}
+  function add(value,bold){
+    String(value??"").replace(/\r\n?/g,"\n").split("\n").forEach((part,i)=>{
+      if(i>0)newline();
+      if(!part)return;
+      const last=current()[current().length-1];
+      if(last&&last.bold===bold)last.text+=part;else current().push({text:part,bold});
+    });
+  }
+  const block=new Set(["DIV","P","LI","SECTION","ARTICLE","H1","H2","H3","H4","H5","H6"]);
+  function isBlock(node){return node.nodeType===1&&block.has(node.tagName);}
+  function children(parent,bold){
+    const all=[...parent.childNodes].filter(n=>n.nodeType!==8&&!(n.nodeType===3&&!n.nodeValue));
+    // The browser inserts a lone BR into an empty block to hold the caret.
+    if(all.length===1&&all[0].nodeType===1&&all[0].tagName==="BR")return;
+    let previous=false,previousBlock=false;
+    for(const node of all){
+      const thisBlock=isBlock(node);
+      if(previous&&(thisBlock||previousBlock))newline();
+      visit(node,bold);
+      previous=true;previousBlock=thisBlock;
+    }
+  }
+  function visit(node,bold){
+    if(node.nodeType===3){add(node.nodeValue,bold);return;}
+    if(node.nodeType!==1)return;
+    if(node.tagName==="BR"){newline();return;}
+    if(["SCRIPT","STYLE"].includes(node.tagName))return;
+    const weight=node.style?.fontWeight||"";
+    // execCommand may use B/STRONG or a font-weight span, including an explicit normal span.
+    const nextBold=(weight==="normal"||weight==="400")?false:(bold||node.tagName==="B"||node.tagName==="STRONG"||weight==="bold"||weight==="bolder"||Number(weight)>=600);
+    children(node,nextBold);
+  }
+  children(noteEditText,false);
+  return lines.map(line=>line.map(run=>run.bold?"**"+run.text+"**":run.text).join("")).join("\n");
+}
+function selectionInNoteEditor(){
+  const sel=window.getSelection();
+  return Boolean(sel&&sel.rangeCount&&noteEditText.contains(sel.anchorNode)&&noteEditText.contains(sel.focusNode));
+}
+function refreshBoldButton(){
+  const button=document.getElementById("noteBoldButton");
+  const pressed=selectionInNoteEditor()&&typeof document.queryCommandState==="function"&&document.queryCommandState("bold");
+  button.setAttribute("aria-pressed",String(Boolean(pressed)));
+}
+function toggleEditorBold(){
+  if(noteEditEditor.hidden||!selectionInNoteEditor())return;
+  noteEditText.focus({preventScroll:true});
+  document.execCommand("bold",false,null);
+  changeDraft();refreshBoldButton();
+}
+document.getElementById("noteBoldButton").addEventListener("mousedown",e=>e.preventDefault());
+document.getElementById("noteBoldButton").addEventListener("click",toggleEditorBold);
+document.addEventListener("selectionchange",refreshBoldButton);
+noteEditText.addEventListener("keydown",e=>{
+  if((e.ctrlKey||e.metaKey)&&!e.altKey&&e.key.toLowerCase()==="b"){
+    e.preventDefault();e.stopPropagation();toggleEditorBold();
+  }
+});
+// Only accept plain text from external clipboard/drop, not executable or arbitrary markup.
+noteEditText.addEventListener("paste",e=>{
+  if(!e.clipboardData)return;e.preventDefault();
+  const text=e.clipboardData.getData("text/plain");
+  document.execCommand("insertText",false,text);changeDraft();
+});
+noteEditText.addEventListener("drop",e=>{e.preventDefault();});
+
 function changeDraft(){
   if(!editAngleId||noteEditEditor.hidden)return;
-  const id=editAngleId,text=noteEditText.value;
+  const id=editAngleId,text=readNoteEditor();
   const existing=noteDrafts[id];
   if(publishedNotesReady&&text===notes[id][1])delete noteDrafts[id];
   else if(existing||publishedNotesReady)noteDrafts[id]={base:existing?.base??notes[id][1],text,updatedAt:new Date().toISOString()};
@@ -381,7 +484,7 @@ document.getElementById("editNoteToggle").addEventListener("click",()=>{
   if(!publishedNotesReady&&!noteDrafts[editAngleId]){window.alert("暂时无法读取正式注释，请刷新后再编辑。");return;}
   cancelNoteClose();activeNoteMode="activation";
   feedbackEditor.hidden=true;document.getElementById("feedbackToggle").textContent="＋ 我的反馈";document.getElementById("feedbackToggle").setAttribute("aria-expanded","false");
-  notePanelBody.hidden=true;noteEditEditor.hidden=false;noteEditText.value=displayedNoteText(editAngleId);
+  notePanelBody.hidden=true;noteEditEditor.hidden=false;writeNoteEditor(displayedNoteText(editAngleId));
   document.getElementById("editNoteToggle").textContent="预览草稿";
   document.getElementById("publishedNoteRef").hidden=true;document.getElementById("togglePublishedRef").textContent="对照正式版";
   document.getElementById("noteEditHint").textContent=noteDrafts[editAngleId]?"已恢复本地草稿；正式版本仍不变。":"输入后自动保存为本地草稿，需正式提交后才会写入 GitHub。";
@@ -391,7 +494,7 @@ noteEditText.addEventListener("input",changeDraft);
 document.getElementById("finishNoteEdit").addEventListener("click",()=>{changeDraft();previewNote();positionNote();});
 document.getElementById("togglePublishedRef").addEventListener("click",()=>{
   const ref=document.getElementById("publishedNoteRef"),btn=document.getElementById("togglePublishedRef");
-  ref.hidden=!ref.hidden;ref.textContent=notes[editAngleId][1];btn.textContent=ref.hidden?"对照正式版":"收起正式版";positionNote();
+  ref.hidden=!ref.hidden;renderRichText(ref,notes[editAngleId][1]);btn.textContent=ref.hidden?"对照正式版":"收起正式版";positionNote();
 });
 document.getElementById("rebaseNoteDraft").addEventListener("click",()=>{
   if(!isDraftConflict(editAngleId)||!window.confirm("确认已对照最新正式版，并保留当前草稿作为下一次提交的内容？"))return;
@@ -399,7 +502,7 @@ document.getElementById("rebaseNoteDraft").addEventListener("click",()=>{
 });
 document.getElementById("discardNoteDraft").addEventListener("click",()=>{
   if(!noteDrafts[editAngleId]||!window.confirm("放弃这个角标的本地草稿？GitHub 正式版不会改变。"))return;
-  delete noteDrafts[editAngleId];saveNoteDrafts();noteEditText.value=notes[editAngleId][1];previewNote();positionNote();
+  delete noteDrafts[editAngleId];saveNoteDrafts();writeNoteEditor(notes[editAngleId][1]);previewNote();positionNote();
 });
 function renderPublishDrafts(selectAll=false){
   if(selectAll)selectedDraftIds=new Set(draftIds().filter(id=>noteDrafts[id].text.trim()));
@@ -412,8 +515,8 @@ function renderPublishDrafts(selectAll=false){
     label.append(check,title,status);card.append(label);
     check.addEventListener("change",()=>{if(check.checked)selectedDraftIds.add(id);else selectedDraftIds.delete(id);updatePublishControls();});
     const detail=document.createElement("details"),summary=document.createElement("summary");summary.textContent="查看正式版与草稿对照";detail.append(summary);
-    const officialLabel=document.createElement("strong");officialLabel.textContent="当前正式版";const official=document.createElement("pre");official.textContent=notes[id][1];
-    const draftLabel=document.createElement("strong");draftLabel.textContent="待提交草稿";const draft=document.createElement("pre");draft.textContent=d.text;
+    const officialLabel=document.createElement("strong");officialLabel.textContent="当前正式版";const official=document.createElement("pre");renderRichText(official,notes[id][1]);
+    const draftLabel=document.createElement("strong");draftLabel.textContent="待提交草稿";const draft=document.createElement("pre");renderRichText(draft,d.text);
     detail.append(officialLabel,official,draftLabel,draft);card.append(detail);list.append(card);
   }
   if(!list.children.length){const el=document.createElement("div");el.className="feedback-batch-empty";el.textContent="暂无编辑草稿。悬浮数字角标后点击【编辑注释】即可编辑。";list.append(el);}
@@ -636,14 +739,14 @@ function formatNote(text){
   notePanelBody.replaceChildren();
   let target=notePanelBody;
   for(const line of text.split(/\r?\n/)){
-    const raw=line.trim();
-    if(!raw){if(target.lastChild){const gap=document.createElement("div");gap.className="note-gap";gap.setAttribute("aria-hidden","true");target.append(gap);}continue;}
+    const raw=line.trim().replace(/\*\*/g,"");
+    if(!line.trim()){if(target.lastChild){const gap=document.createElement("div");gap.className="note-gap";gap.setAttribute("aria-hidden","true");target.append(gap);}continue;}
     if(/^【待确认事项(?:[（(].*?[）)])?】$/.test(raw)){
       const section=document.createElement("section");section.className="note-pending";notePanelBody.append(section);target=section;
-      const heading=document.createElement("h3");heading.className="note-heading";heading.textContent=line;section.append(heading);continue;
+      const heading=document.createElement("h3");heading.className="note-heading";appendInlineBold(heading,line);section.append(heading);continue;
     }
     const isHeading=/^(?:\d+、|[一二三四五六七八九十]+、)/.test(raw)||/^【[^】]+】$/.test(raw);
-    const node=document.createElement(isHeading?"h3":"p");node.className=isHeading?"note-heading":"note-line";node.textContent=line;target.append(node);
+    const node=document.createElement(isHeading?"h3":"p");node.className=isHeading?"note-heading":"note-line";appendInlineBold(node,line);target.append(node);
   }
   notePanelBody.scrollTop=0;
 }
