@@ -70,7 +70,7 @@ td{padding:19px 5px;border-bottom:1px solid #f0f1f0;color:#626966;line-height:1.
 .knowledge-table td:nth-child(2){text-align:left;padding-left:20px}
 .link{color:#62c79a;font:inherit;padding:0}
 .badge{display:inline-block;border-radius:30px;padding:2px 9px;font-size:12px;white-space:nowrap}
-.weak{background:#fce9e8;color:#e47d80}.initial{background:#fae7f2;color:#d877ad}.fair{background:#fff3df;color:#eab65d}.good{background:#e8f5fe;color:#55ade4}.excellent{background:#e9f9ef;color:#62c29a}
+.unpracticed{background:#f0f1f3;color:#92989c}.weak{background:#fce9e8;color:#e47d80}.initial{background:#fae7f2;color:#d877ad}.fair{background:#fff3df;color:#eab65d}.good{background:#e8f5fe;color:#55ade4}.excellent{background:#e9f9ef;color:#62c29a}
 .advice{margin-top:31px}
 .description{font-size:13px;line-height:1.7;color:#959a99;margin:0 0 12px}
 .tip{display:flex;align-items:center;gap:12px;border:1px solid;border-radius:6px;padding:10px 12px;margin:0 0 10px;line-height:1.55;font-size:13px}
@@ -84,7 +84,7 @@ td{padding:19px 5px;border-bottom:1px solid #f0f1f0;color:#626966;line-height:1.
 .bubble .emoji{font-size:32px}.bubble strong{font-size:22px;font-weight:800;color:#222}
 .week-group+.week-group{margin-top:20px}
 .week-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
-.week-heading .section-title{margin:0}
+.week-heading .section-title{margin:0}.knowledge-section{margin-top:32px;padding-top:24px;border-top:1px solid #edf0ef}.legend .badge{font-size:12px;padding:2px 7px}.note-cluster.notes-only{display:none}.show-notes .note-cluster.notes-only{display:flex}
 .legend{font-size:12px;color:#666;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:3px}
 .pagination{display:flex;justify-content:flex-end;align-items:center;margin-top:14px;gap:0}
@@ -98,7 +98,7 @@ td{padding:19px 5px;border-bottom:1px solid #f0f1f0;color:#626966;line-height:1.
 .note-cluster{display:flex;justify-content:flex-end;gap:4px;min-height:0}.note-cluster .note{margin-top:5px}
 .review-control{position:fixed;right:14px;bottom:14px;z-index:5;display:flex;align-items:center;gap:6px;background:#fff;border:1px solid #dce8e1;border-radius:20px;padding:7px 12px;color:#556960;font-size:12px;box-shadow:0 2px 8px #0001}
 .review-control input{accent-color:#4fc488}
-dialog{border:1px solid #e0e7e3;border-radius:12px;width:min(420px,90vw);padding:20px;box-shadow:0 8px 30px #0002;color:#333}
+dialog{border:1px solid #e0e7e3;border-radius:12px;width:min(640px,94vw);max-height:88vh;padding:20px;box-shadow:0 8px 30px #0002;color:#333;overflow:hidden}dialog p{max-height:calc(88vh - 112px);overflow:auto;overflow-wrap:anywhere;padding:0 10px 8px 0;margin:0 0 12px}dialog .close{position:relative}
 dialog::backdrop{background:#233d3030}dialog h3{margin:0 0 12px;font-size:17px}dialog p{font-size:14px;line-height:1.7;white-space:pre-line}dialog .close{display:block;margin-left:auto;background:#59c78e;color:#fff;border-radius:5px;padding:7px 18px}
 .empty{text-align:center;padding:36px;color:#999}.demo{font-size:12px;color:#88938e;margin:8px 0}
 [hidden]{display:none!important}
@@ -109,20 +109,176 @@ dialog::backdrop{background:#233d3030}dialog h3{margin:0 0 12px;font-size:17px}d
 <div class="tablet">
 <header><div class="status"><span>10:53</span><span>◈　◔　▱ 37%</span></div><div class="nav"><button class="back" id="back">❮ 返回</button><h1>学习报告</h1><span></span></div></header>
 <main id="app"></main>
-<label class="review-control" id="review" hidden><input type="checkbox" id="notesToggle" checked>业务角标</label>
-<dialog id="dialog"><h3 id="dialogTitle"></h3><p id="dialogBody"></p><button class="close" id="close">关闭</button></dialog>
+<label class="review-control" id="review" hidden><input type="checkbox" id="notesToggle" checked>业务角标 <a href="https://github.com/fyzengiris-ops/Adaptive-student-and-parents-report/blob/main/docs/weekly-report-review.md" target="_blank" rel="noopener" style="color:#32966a;margin-left:6px;border-left:1px solid #dce8e1;padding-left:8px">审核清单</a></label>
+<dialog id="dialog"><h3 id="dialogTitle"></h3><p id="dialogBody"></p><div id="pointFields" hidden></div><button class="close" id="close">关闭</button></dialog>
 </div>
 <script>
-// 仅为产品原型：截图数据与旧周报等级原样保留，不实现真实统计规则。
+// 仅为产品原型：日报保持原样；周报示例使用统一五档掌握程度，实际统计规则见角标注释。
 // 角标编号与原周报截图一致；后续确认的规则集中维护在 notes 对象。
 const notes={
-1:["日报 / 周报切换","待补充原有切换规则"],2:["日周报告切换补充规则","原图标记位置，具体内容待确认"],3:["周报日期范围","待确认"],4:["上一周","待确认"],5:["下一周","待确认"],6:["周报日期状态（原标记6）","具体规则待确认"],7:["周报日期状态（原标记7）","具体规则待确认"],8:["成就弹幕展示","待确认"],9:["视频学习弹幕","待确认"],10:["知识卡片弹幕","待确认"],11:["答题数弹幕","待确认"],12:["正确率弹幕","待确认"],13:["新掌握弹幕","待确认"],14:["等级突破弹幕","待确认"],15:["成就文案规则","待确认"],16:["学科学情","待确认"],17:["学科筛选","待确认"],18:["下周建议","待确认"],19:["下周建议候选知识点","待确认"],20:["建议生成时间及说明","待确认"],21:["重点关注","待确认"],22:["继续努力","待确认"],23:["学科","待确认"],24:["知识点","待确认"],25:["本周初始掌握度","待确认"],26:["本周学后掌握度","待确认"],27:["知识点状态","待确认"],28:["掌握程度","待更新等级及规则"],29:["知识点状态说明","待确认"],30:["学科","待确认"],31:["知识点名称","待确认"],32:["掌握度","待确认"],33:["考频","待确认"],34:["去学习","待确认"],35:["本周学前掌握度","待确认"],36:["本周学后掌握度","待确认"],37:["累计练习习题数","待确认"],38:["分页器","待确认"],39:["学科筛选","待确认"]
+  "1": [
+    "日报 / 周报切换",
+    "2、操作说明\n2.1、点击【日报】，切换至日报页面。\n\n2.2、点击【周报】，切换至周报页面。\n\n2.3、由日报切换至周报时，默认定位至最近一个已经结束的完整自然周。\n\n2.4、由周报切换回日报后，按照日报自身的默认日期规则展示"
+  ],
+  "2": [
+    "周报生成与历史快照",
+    "【周报生成条件】\n\n1、周报统计口径\n1.1、每份周报对应一个完整的自然周统计周期。\n\n1.2、自然周范围统一为：\n- 统计开始时间：本周周一00:00:00\n- 统计截止时间：本周周日23:59:59\n\n1.3、以12月1日—12月7日周报为例，其数据统计范围为：\n【12月1日00:00:00—12月7日23:59:59】\n\n1.4、系统按照完整自然周统计学生一周内产生的学习数据；进入下一自然周后，新产生的学习数据进入下一份周报，不更新已经结束统计的上一周周报。\n\n1.5、周报直接基于对应自然周内的底层原始学习数据进行统计和计算，不通过7份日报数据进行简单汇总。\n\n1.6、即使某一天日报未生成、生成失败或部分数据生成异常，只要该日底层有效学习数据正常存在，仍按照实际底层数据参与周报计算。\n\n2、生成规则\n2.1、学生在当前周报统计周期内满足以下任意一种情况时，生成本周周报：\n- 在自适应学习系统中至少产生一次有效学习行为\n- 在作业系统中至少产生一次有效作业练习行为\n\n2.2、自适应学习系统中的有效学习行为包括：\n①视频资源单次播放进度达到视频实际总时长的50%及以上，视为完成一次有效视频学习行为；\n②完成一份练习试卷，提交并完成全部批改后，视为完成一次有效学习行为；\n③完成一个知识点的一次题目练习，本批题目完成批改，并成功生成知识点掌握度结果，视为完成一次有效学习行为；\n④知识点卡片单次浏览时长达到60秒及以上，视为完成一次有效学习行为。\n\n2.3、作业系统中的有效作业练习行为，是指学生在作业系统中完成作业练习，练习题目关联知识点，并完成有效批改。\n\n2.4、学生本周仅在作业系统产生有效作业练习、未在自适应学习系统产生有效学习行为时，仍生成周报。\n\n2.5、上述情况下，统计自适应学习系统行为的指标时：\n- 正常统计结果为数量0时，按照0处理\n- 无法形成有效计算结果时，按照【—】处理\n\n2.6、本周周日23:59:59结束本周周报的数据统计。\n\n2.7、下一自然周周一00:00开始生成上一完整自然周的周报。\n\n2.8、周一00:00为周报生成任务的开始时间，不代表周报能够在00:00瞬间完成生成。\n\n2.9、以下周报内容均在本周数据统计结束后统一计算、生成并保存：\n- 六项周学习成就数据\n- 成就弹幕文案及播放顺序\n- 下周建议\n- 本周初始掌握度原始值及掌握状态\n- 本周最终掌握度原始值及掌握状态\n- 知识点状态\n- 累计练习习题数\n\n2.10、当前自然周尚未结束时，不生成或展示本周临时周报，不随学生本周学习数据持续实时更新周报内容。\n\n3、快照及历史周报规则\n3.1、周报生成成功后，以下数据及内容保存为当前周报的数据快照：\n- 六项周学习成就原始数据及展示结果\n- 成就弹幕最终文案\n- 成就弹幕播放顺序\n- 下周建议候选知识点及最终推荐结果\n- 本周初始掌握度原始值及掌握状态\n- 本周最终掌握度原始值及掌握状态\n- 知识点状态列表\n- 累计练习习题数\n\n3.2、周报生成后，学生继续学习或练习，不更新已经生成的历史周报数据。\n\n3.3、老师在本周统计截止前完成作业重批，且重批结果已经成功触发知识点掌握度计算或更新时，以周日23:59:59时的最新结果进入本周周报。\n\n3.4、老师在本周统计截止后完成重批时，只更新知识点当前最新掌握度，不更新已经生成的历史周报。\n\n3.5、统计截止后的重批不更新历史周报中的：\n- 本周初始掌握状态\n- 本周最终掌握状态\n- 下周建议\n- 知识点状态\n- 本周新增掌握\n- 本周等级突破\n\n3.6、历史周报中的掌握度原始值及当时对应的掌握状态同时保存为周报快照。\n\n3.7、配置后台后续调整未掌握、初步掌握、基本掌握、熟练掌握、精通对应的掌握度区间时，不重新计算已经生成的历史周报中的掌握状态。"
+  ],
+  "3": [
+    "周报日期范围",
+    "1、显示说明\n1.1、页面右上角显示当前正在查看的周报统计周期。\n\n1.2、周报周期按照自然周起止日期展示，例如：\n【12月1日—12月7日】\n\n1.3、用户进入【周报】页面后，默认定位至最近一个已经结束的完整自然周。\n\n1.4、例如当前日期为8月21日，当前自然周为8月17日—8月23日，则默认展示8月10日—8月16日周报。\n\n1.5、当前正在进行中的自然周允许选择，本周周报按照【本周周报未到生成时间】规则显示缺省状态。\n\n2、操作说明\n2.1、点击周报周期区域，调起周次选择组件。\n\n2.2、周次选择以完整自然周为最小单位，不支持选择任意自定义起止日期。\n\n2.3、最多允许选择当前自然周，不允许选择未来自然周。\n\n2.4、最早可选择范围按照当前日期向前推4个自然月计算。\n\n2.5、当前日期向前推4个自然月对应日期所在的自然周，可作为最早可查看周。\n\n2.6、正式上线前、但仍处于最近4个自然月范围内的历史周次允许查看，以系统能够获取到的自适应学习系统及作业系统历史数据为准。\n\n2.7、某个历史周不存在周报时，仍允许选择该自然周，不自动跳过至其他存在周报的周次。"
+  ],
+  "4": [
+    "上一周",
+    "1、显示说明\n1.1、周报周期左侧显示【上一周】切换按钮。\n\n1.2、当前查看周已经为系统支持查询的最早自然周时，【上一周】按钮置灰，不可点击。\n\n2、操作说明\n2.1、点击【上一周】，切换至上一完整自然周。\n\n2.2、周次按照自然周逐周切换，不自动跳过没有周报数据的自然周。"
+  ],
+  "5": [
+    "下一周",
+    "1、显示说明\n1.1、周报周期右侧显示【下一周】切换按钮。\n\n1.2、当前查看周为当前自然周时，【下一周】按钮置灰，不允许切换至未来自然周。\n\n2、操作说明\n2.1、点击【下一周】，切换至下一自然周。\n\n2.2、当用户当前查看的是最近一个已经结束的完整自然周时，允许继续点击【下一周】切换至当前自然周。\n\n2.3、切换至当前自然周后，按照【本周周报未到生成时间】或【周报生成中】规则展示，不展示进行中的临时周报。"
+  ],
+  "6": [
+    "周次切换加载及异常",
+    "1、周次切换加载说明\n1.1、用户切换周次后，周报内容区域显示加载状态。\n\n1.2、加载过程中不继续展示上一周的周报内容，避免周报周期与页面数据不一致。\n\n1.3、切换周次后，【学科学情】的学科筛选恢复为系统默认学科。\n\n1.4、切换周次后，【知识点状态】分页恢复至第1页。\n\n1.5、切换周次后，关闭当前已经展开的知识点信息浮层。\n\n2、操作说明\n2.1、加载期间允许用户继续切换其他周次。\n\n2.2、若新周次报告加载成功，则展示新周次对应的报告内容。\n\n3、异常情况处理\n3.1、用户连续快速切换周次时，仅展示用户最后一次选中周次对应的周报结果。\n\n3.2、前一周次接口即使晚于当前请求返回，也不能覆盖页面当前已经选择的周次及报告内容。\n\n3.3、周次切换请求失败时：\n- 页面周次保持为用户当前选择的周次\n- 不自动回退至上一周次\n- 不展示上一周次的报告内容\n- Toast提示：【网络异常，请稍后重试。】"
+  ],
+  "7": [
+    "本周未到生成时间",
+    "1、显示说明\n1.1、用户主动切换至当前自然周时，若本周尚未结束，周报内容区域显示统一缺省图及周报生成倒计时提示。\n\n1.3、倒计时表示当前时间距离本周周日24:00，即下一周周一00:00的剩余时长。\n\n1.4、剩余时间大于等于24小时时，按照以下形式展示：\n\n【本周报告将在X天 HH:MM:SS后生成，先去学习吧~】\n\n1.5、剩余时间不足24小时时，按照以下形式展示：\n【本周报告将在HH:MM:SS后生成，先去学习吧~】\n\n1.6、倒计时按照秒级动态更新。\n\n2、状态规则\n2.1、倒计时归零后，本自然周结束统计，系统开始生成本周周报。\n\n2.2、进入周报生成阶段后，不继续展示倒计时文案。\n\n2.3、周报尚未生成完成时，切换为【周报生成中】状态。"
+  ],
+  "8": [
+    "成就弹幕展示",
+    "1、显示说明\n1.1、周报正常生成后，页面上方以弹幕滚动形式展示学生本周的学习成就信息。\n\n1.2、弹幕数据统计学生本周所有学科的学习情况，不受下方【学科学情】学科筛选影响。\n\n1.3、弹幕对应以下六个周学习指标：\n【资源学习类】\n- 视频学习\n- 知识卡片学习\n\n【题目练习类】\n- 答题数\n- 正确率\n\n【学习结果类】\n- 新掌握\n- 等级突破\n\n1.5、每一个满足展示条件的周学习指标生成1条弹幕。\n\n1.6、数量类指标值为0时，不生成该指标对应弹幕。\n\n1.7、本周答题数量为0时，不生成【正确率】弹幕。\n\n1.8、弹幕按照周报生成时确定的播放顺序进行循环滚动展示。\n\n1.9、一轮全部弹幕播放结束后，从第一条重新开始循环播放。\n\n1.10、若本周仅有1条有效弹幕，则该条弹幕按照页面弹幕效果循环播放。\n\n1.11、弹幕最终选中的文案及播放顺序保存为当前周报快照；用户后续再次查看该历史周报时，不重新随机文案或重新随机播放顺序。\n\n2、数据规则\n2.1、六项周学习指标均基于当前完整自然周的底层原始数据重新统计或计算。\n\n2.2、不得直接将7份日报中对应指标简单相加、求平均后作为周报结果。\n\n2.3、日报生成失败、缺失或某日日报未生成，不影响对应日期底层有效学习数据正常参与周报统计。\n\n3、异常情况处理\n3.1、周报已正常生成，但六项指标均不存在可生成弹幕的有效结果时，弹幕区域固定展示兜底文案：\n【这周也有在认真积累，继续保持~】\n\n3.2、兜底文案仅用于没有有效成就弹幕的场景."
+  ],
+  "9": [
+    "视频学习弹幕",
+    "1、统计口径——本质是日报数据的累加\n1.1、统计学生在当前周报统计周期内完成的有效视频学习总次数。\n\n1.2、仅统计自适应学习系统中的视频学习行为。\n\n1.3、学生单次视频学习的实际播放进度达到视频总时长50%及以上时，该次学习记录计入1次有效视频学习。\n\n1.5、同一条独立视频学习记录最多计1次，不因该次播放进度继续增加而重复累计。\n\n1.6、本周视频学习次数为当前自然周内所有符合有效规则的视频学习记录数量之和。\n\n1.7、统计范围沿用日报视频学习已支持的全部入口，包括：\n- 小节首页 / 章节首页 → 单知识点 → 去学习 → 知识点学习 → 知识点视频\n- 小节首页 → 课程中心 → 同步课\n- 章节首页 → 课程中心 → 专题课、拓展课\n\n1.8、作业系统中的作业练习不计入视频学习次数。\n\n1.9、本周没有有效视频学习行为时，周视频学习次数为0，不生成视频学习成就弹幕。"
+  ],
+  "10": [
+    "知识卡片弹幕",
+    "1、统计口径——本质是日报数据的累加\n1.1、统计学生在当前周报统计周期内完成的有效知识卡片学习总次数。\n\n1.2、仅统计自适应学习系统中的知识卡片学习行为。\n\n1.3、学生单次知识卡片预览时长达到60秒及以上时，该次学习记录计入1次有效知识卡片学习。\n\n1.5、同一条独立知识卡片学习记录最多计1次，不因该次预览时长继续增加而重复累计。\n\n1.6、本周知识卡片学习次数为当前自然周内所有符合有效规则的知识卡片学习记录数量之和。\n\n1.7、主要统计入口包括：\n- 小节首页 / 章节首页 → 单知识点 → 去学习 → 知识点学习 → 知识点精讲\n\n1.9、本周没有有效知识卡片学习行为时，周知识卡片学习次数为0，不生成知识卡片学习成就弹幕。"
+  ],
+  "11": [
+    "答题数弹幕",
+    "1、统计口径——本质是日报数据的累加\n1.1、统计学生在当前周报统计周期内，于自适应学习系统中完成作答的题目总数。\n\n1.2、仅统计已完成提交并形成有效批改结果的题目。\n\n1.3、未提交或未完成批改的题目，不计入本周答题数量。\n\n1.4、答题数量仅统计自适应学习系统内的题目，不统计作业系统中的作业题目。\n\n1.5、本周答题数为当前自然周内所有符合统计条件题目的累计数量。\n\n1.6、本周仅在作业系统产生有效作业练习、未在自适应学习系统答题时，本周答题数为0。\n\n1.7、本周答题数为0时，不生成答题数成就弹幕。"
+  ],
+  "12": [
+    "正确率弹幕",
+    "1、计算规则\n1.1、本周正确率按照当前完整自然周的原始答题数据重新计算，不对每日正确率进行简单平均。\n\n1.2、计算方式为：\n【本周正确率＝本周答对数量÷本周答题数量×100%】\n\n1.3、本周答对数量仅统计自适应学习系统中的正确题目。\n\n1.4、系统自动批改结果为正确的题目，计入本周答对数量。\n\n1.5、学生自主批改结果为正确的题目，计入本周答对数量。\n\n1.6、批改结果为错误、半对或未答的题目，不计入本周答对数量。\n\n1.7、作业系统中的作业题目不计入周报答题数量及正确率计算。\n\n1.8、本周正确率按照四舍五入规则保留整数展示。\n\n2、异常情况处理\n2.1、本周答题数量为0时，本周正确率无法形成有效结果，按照【—】处理。\n\n2.2、本周正确率为【—】时，不生成正确率成就弹幕。"
+  ],
+  "13": [
+    "新掌握弹幕",
+    "1、计算规则\n1.1、本周新增掌握基于知识点【本周初始掌握状态】与【本周最终掌握状态】重新计算，不直接累计7份日报中的新增掌握数量。\n\n1.2、满足以下任意一种情况的知识点，计入本周新增掌握：\n- 本周初始状态为【未练习】，本周最终状态为【熟练掌握或精通】\n- 本周初始状态为【未掌握】，本周最终状态为【熟练掌握或精通】\n- 本周初始状态为【初步掌握】，本周最终状态为【熟练掌握或精通】\n- 本周初始状态为【基本掌握】，本周最终状态为【熟练掌握或精通】\n\n1.3、同一个知识点在同一周报中最多计入1个新增掌握。\n\n1.4、知识点本周初始状态已经为【熟练掌握或精通】，本周最终状态仍为【熟练掌握或精通】（包含熟练掌握→精通）时，不计入新增掌握。\n\n1.5、知识点本周内曾达到【熟练掌握或精通】，但周日23:59:59时最终状态不是【熟练掌握或精通】时，不计入本周新增掌握。\n\n1.6、同一知识点在本周内多次进入【熟练掌握或精通】，仍只根据本周初始状态与本周最终状态判断一次，不重复计数。\n\n1.7、同一知识点在自适应学习系统和作业系统均产生掌握度更新时，合并为同一个知识点判断，不重复计数。\n\n1.8、本周新增掌握为0时，不生成新增掌握成就弹幕。"
+  ],
+  "14": [
+    "等级突破弹幕",
+    "1、计算规则\n1.1、本周等级突破按照完整自然周重新计算，不直接累计7份日报中的等级突破次数。\n\n1.2、系统知识点掌握状态由低至高依次为：\n【未掌握＜初步掌握＜基本掌握＜熟练掌握＜精通】\n\n1.3、各掌握状态对应等级序值为：\n- 未掌握：1\n- 初步掌握：2\n- 基本掌握：3\n- 熟练掌握：4\n- 精通：5\n\n1.4、仅当知识点在本周周一00:00:00时已经存在未掌握、初步掌握、基本掌握、熟练掌握、精通中的任一有效掌握状态时，参与本周等级突破计算。\n\n1.5、单个知识点本周等级突破次数按照以下方式计算：\n【单个知识点等级突破次数＝本周最终的掌握状态序值－本周初始掌握状态序值】\n\n1.6、计算结果大于0时，按照实际跨越的等级数量计入等级突破。\n\n1.7、计算结果小于或等于0时，不计入等级突破。\n\n1.8、例如：\n- 未掌握→初步掌握：1次\n- 未掌握→基本掌握：2次\n- 未掌握→熟练掌握：3次\n- 未掌握→精通：4次\n- 初步掌握→熟练掌握：2次\n- 初步掌握→精通：3次\n- 基本掌握→熟练掌握：1次\n- 基本掌握→精通：2次\n- 熟练掌握→精通：1次\n\n1.9、同一知识点本周内分多次提升时，以本周达到的最终掌握状态计算最终突破次数。\n\n1.10、知识点在本周后续发生掌握状态下降时，不扣减本周已经达到的等级突破次数。\n\n1.11、同一个掌握等级边界在同一知识点、同一自然周内只计入一次，不因反复升降重复累计。\n\n1.12、本周等级突破总次数为所有符合条件知识点的等级突破次数之和。\n\n1.13、本周初始状态为【未练习】的知识点，且本周只学了一次，只有一次掌握度变化，那就不参与等级突破计算。如果本周初始状态是【未练习】，但本周该知识点有大于等于2次的掌握度变化时，本周最终的掌握度突破情况=本周最终的掌握状态序值－本周第一次的掌握状态序值】\n\n1.14、【未练习→熟练掌握或精通】时：\n- 本周新增掌握计1个\n- 本周等级突破是否计入，根据该知识点掌握度变化是否大于等于2，若满足，则计入，若不满足，则不计入\n\n1.15、同一知识点在自适应学习系统和作业系统均产生掌握度更新时，合并为同一个知识点计算。\n\n1.16、本周等级突破为0时，不生成等级突破成就弹幕。"
+  ],
+  "15": [
+    "成就文案规则",
+    "【成就弹幕文案匹配规则】\n\n1、文案生成规则\n1.1、成就弹幕不采用AI自由生成，由产品经理按照不同成就指标及情绪等级维护对应的弹幕文案库。\n\n1.2、系统根据当前周报实际成就指标，从对应指标的文案池中随机选择1条文案进行展示。\n\n1.3、同一份周报生成完成后，已选中的弹幕文案固定保存，后续查看历史周报时不重新随机。\n\n1.4、文案中涉及具体学习数量、正确率、新掌握数量、等级突破次数时，必须使用当前周报已经计算完成的实际数据进行变量替换。\n\n1.5、不允许在弹幕中生成报告不存在的数据或无法验证的结论。\n\n2、情绪匹配规则——实际文案等产品经理提供\n2.1、【视频学习】【知识卡片学习】【答题数】属于学习投入类指标。\n\n2.2、学习投入类文案主要表达：\n- 有持续投入\n- 有进行学习和练习\n- 鼓励继续保持\n\n2.3、学习投入类文案不因学习次数或答题数量较高，就直接推导学生“掌握得很好”“学习效果优秀”等结果性结论。\n\n2.4、【新掌握】【等级突破】属于学习结果类指标，可以使用明显更强的认可、庆祝和成果反馈类文案。\n\n2.5、【正确率】根据页面最终展示的正确率整数值划分情绪等级：\n- 正确率≥80%：强肯定类文案\n- 正确率60%—79%：普通肯定类文案\n- 正确率＜60%：温和鼓励类文案\n\n2.6、正确率低于60%时，不使用【惊艳】【超厉害】【太棒了】等明显与当前结果不匹配的高强度成果评价。\n\n2.7、所有弹幕整体保持正向、鼓励，不对学生进行批评性或否定性评价。\n\n3、播放顺序\n3.1、系统在周报生成时，将本周所有有效弹幕随机确定一次播放顺序。\n\n3.2、播放顺序保存为周报快照。\n\n3.3、每轮循环均按照已保存的顺序播放，不在每轮重新随机。"
+  ],
+  "16": [
+    "学科学情",
+    "1、显示说明\n1.1、周报下半部分显示【学科学情】模块标题。\n\n1.2、【学科学情】区域包含：\n- 学科筛选\n- 下周建议\n- 知识点状态\n\n1.3、顶部本周成就弹幕统计全学科学习数据，不受【学科学情】学科筛选影响。\n\n1.4、【下周建议】和【知识点状态】均根据当前选中的学科展示对应学科数据。"
+  ],
+  "17": [
+    "学科筛选",
+    "1、显示说明\n1.1、【学科学情】标题右侧显示学科筛选入口。\n\n1.2、固定支持以下学科：\n- 英语\n- 数学\n- 物理\n- 化学\n- 生物\n\n1.3、学科筛选项不根据当前周是否存在数据动态增加或删除。\n\n1.4、学科展示顺序及默认选中学科，按照乐课网现有统一学科排序逻辑处理。\n\n1.5、进入一份周报后，默认选中当前支持学科中按照乐课网学科排序逻辑确定的默认学科。\n\n2、操作说明\n2.1、用户点击其他学科后，切换当前【学科学情】的查看学科。\n\n2.2、切换学科后，同时更新：\n- 下周建议\n- 知识点状态\n\n2.3、切换学科\n- 不影响顶部本周成就弹幕内容。\n- 知识点状态分页恢复至第1页。\n- 关闭当前已经展开的知识点信息浮层。\n\n2.6、切换周次后，无论上一周用户查看的是哪个学科，均恢复为系统默认学科。"
+  ],
+  "18": [
+    "下周建议",
+    "1、显示说明\n1.1、【学科学情】中，根据当前选中学科展示【下周建议】模块。\n\n1.2、下周建议由以下两个区域组成：\n- 重点关注\n- 继续努力\n\n1.3、下周建议只基于当前选中学科、本周产生有效题目练习并完成掌握度计算或更新的知识点生成。\n\n1.4、仅有资源学习行为、但本周未产生有效题目练习和掌握度计算的知识点，不进入周报下周建议候选范围。\n\n1.5、当前选中学科存在至少1个符合【重点关注】或【继续努力】条件的知识点时，展示【下周建议】模块。\n\n1.6、若当前学科不存在任何符合两个推荐区域条件的知识点，则整个【下周建议】模块隐藏。\n\n1.7、以下场景均直接隐藏整个【下周建议】模块：\n- 当前学科本周没有任何有效知识点练习数据\n- 当前学科所有本周练习知识点最终均达到【熟练掌握或精通】\n- 存在练习知识点，但均不满足重点关注或继续努力的推荐条件\n\n2、数据规则\n2.1、下周建议生成完成后，推荐知识点、本周初始掌握状态、本周最终掌握状态均保存为当前周报快照。\n\n2.2、历史周报中的下周建议不因后续学习、练习、掌握度变化或老师重批重新计算。"
+  ],
+  "19": [
+    "下周建议候选知识点",
+    "【下周建议候选知识点】\n\n1、统计口径\n1.1、下周建议的候选知识点为：\n【当前选中学科、本周存在有效题目练习数据，并在本周统计截止前完成掌握度计算或更新的知识点。】\n\n1.2、候选知识点的数据来源包括：\n- 自适应学习系统\n- 作业系统\n\n1.3、自适应学习系统中的知识点满足以下条件时，进入候选范围：\n- 学生完成该知识点的一次批量题目练习\n- 本次练习完成系统批改或自主批改\n- 在本周周日23:59:59前成功生成知识点掌握度结果\n\n1.4、作业系统中的知识点满足以下条件时，进入候选范围：\n- 学生完成老师布置的作业\n- 作业题目关联对应知识点\n- 作业在本周周日23:59:59前完成有效批改\n- 批改结果在本周统计截止前进入知识点掌握度计算\n- 对应知识点在本周统计截止前完成掌握度计算或更新\n\n1.5、作业系统中的有效批改结果，以本周统计截止前已经生效并成功触发掌握度计算的结果为准。\n\n1.6、仅观看视频或知识卡片学习，不进入周报下周建议候选范围。\n\n1.7、学生开始练习但未完成批改时，不进入候选范围。\n\n1.8、练习已经完成批改，但本周统计截止前未完成掌握度计算时，不进入候选范围。\n\n1.9、掌握度重新计算后数值未发生变化，仍进入候选范围。\n\n1.10、同一知识点本周产生多次掌握度结果时：\n- 本周初始掌握度取周一00:00:00时的结果\n- 本周最终掌握度取周日23:59:59时的最终结果\n\n1.11、同一知识点在自适应学习系统和作业系统均产生掌握度更新时，只作为一个候选知识点，不重复推荐。\n\n1.12、老师在本周统计截止后重新批改作业，不更新已经生成的下周建议。\n\n1.13、【未练习】不属于有效掌握等级，只表示知识点在本周开始时没有历史掌握度结果。"
+  ],
+  "20": [
+    "建议生成时间及说明",
+    "1、显示说明\n1.1、下周建议标题下方显示当前建议对应的数据统计截止时间及数据说明。\n\n1.2、文案按照以下形式展示：\n【建议内容数据统计截止至YYYY年MM月DD日（周日）23:59:59，仅代表本周学习结果及知识点掌握度变化情况的综合建议。】\n\n1.3、YYYY年MM月DD日根据当前查看周报的周日日期动态展示。\n\n1.4、23:59:59表示当前周报的数据统计截止时间，不表示周报实际生成完成时间。"
+  ],
+  "21": [
+    "重点关注",
+    "1、显示说明\n1.1、存在符合重点关注条件的知识点时，显示【重点关注】区域。\n\n1.2、提示文案需要表达：本周该部分知识点掌握状态出现下降，建议下周优先进行复习和巩固——文案以注释为准。\n\n1.4、【重点关注】最多展示2个知识点。\n\n1.5、候选知识点不足2个时，按照实际数量展示\n\n1.6、不存在重点关注知识点时，仅隐藏【重点关注】区域；若【继续努力】存在知识点，则【下周建议】模块仍正常展示。\n\n2、候选条件\n2.1、知识点满足以下条件时进入【重点关注】候选池：\n【本周最终掌握状态 < 本周初始掌握状态】\n\n2.2、状态高低按照以下等级顺序判断：\n【未掌握＜初步掌握＜基本掌握＜熟练掌握＜精通】\n\n2.3、例如：\n- 精通→熟练掌握：进入重点关注\n- 熟练掌握或精通→基本掌握：进入重点关注\n- 熟练掌握或精通→初步掌握：进入重点关注\n- 熟练掌握或精通→未掌握：进入重点关注\n- 基本掌握→初步掌握：进入重点关注\n- 基本掌握→未掌握：进入重点关注\n- 初步掌握→未掌握：进入重点关注\n\n2.4、本周初始状态为【未练习】时，不参与掌握状态下降判断，不进入重点关注。\n\n3、推荐优先级\n3.1、首先按照掌握状态下降等级数从多到少排序。\n\n3.2、状态下降等级数计算方式为：\n【下降等级数＝本周初始掌握状态序值－本周最终掌握状态序值】\n3.3、例如：\n- 精通→未掌握：下降4级\n- 熟练掌握→未掌握：下降3级\n- 熟练掌握→初步掌握：下降2级\n- 基本掌握→初步掌握：下降1级\n因此精通→未掌握优先于熟练掌握→未掌握，熟练掌握→未掌握优先于熟练掌握→初步掌握，熟练掌握→初步掌握优先于基本掌握→初步掌握。\n\n3.4、下降等级数相同时，按照本周最终掌握度原始数值从低到高排序。\n\n3.5、本周最终掌握度原始数值也相同时，按照知识点ID从小到大排序。\n\n3.6、完成排序后，取前2个知识点展示。"
+  ],
+  "22": [
+    "继续努力",
+    "1、显示说明\n1.1、存在符合继续努力条件的知识点时，显示【继续努力】区域。\n\n1.2、提示文案需要表达：知识点当前仍有继续巩固空间，建议下周继续学习或练习，进一步提升掌握状态。\n\n1.3、【继续努力】最多展示2个知识点。\n\n1.4、候选知识点不足2个时，按照实际数量展示，不使用其他不符合继续努力条件的知识点补足。\n\n1.5、不存在继续努力知识点时，仅隐藏【继续努力】区域；若【重点关注】存在知识点，则【下周建议】模块仍正常展示。\n\n2、候选条件\n2.1、本周初始状态为有效掌握状态时，满足以下条件进入【继续努力】：\n\n【本周最终掌握状态 ≥ 本周初始掌握状态，且本周最终掌握状态不属于【熟练掌握、精通】】\n\n2.2、包括但不限于：\n- 未掌握→未掌握\n- 未掌握→初步掌握\n- 未掌握→基本掌握\n- 初步掌握→初步掌握\n- 初步掌握→基本掌握\n- 基本掌握→基本掌握\n\n2.3、本周初始状态为【未练习】时：\n- 未练习→未掌握：进入继续努力\n- 未练习→初步掌握：进入继续努力\n- 未练习→基本掌握：进入继续努力\n- 未练习→熟练掌握或精通：不进入继续努力\n\n2.4、无论本周初始状态为何，只要本周最终掌握状态为【熟练掌握或精通】，均不进入【继续努力】。\n\n3、推荐优先级\n3.1、按照本周最终掌握度原始数值从低到高排序。\n\n3.2、本周最终掌握度越低，优先级越高，优先进入有限的推荐位置。\n\n3.3、本周最终掌握度原始数值相同时，按照知识点ID从小到大排序。\n\n3.4、完成排序后，取前2个知识点展示。"
+  ],
+  "23": [
+    "学科",
+    "1、显示说明\n1.1、展示推荐知识点所属的学科。\n\n1.2、由于下周建议已经根据当前选中学科进行筛选，同一个建议区域中展示的知识点学科保持一致。\n\n1.3、页面仍保留【学科】字段，以保持表格结构完整及与知识点状态模块一致。"
+  ],
+  "24": [
+    "知识点",
+    "1、显示说明\n1.1、展示推荐知识点的标准名称。\n\n1.2、知识点名称按照当前知识点基础数据中的标准名称展示。"
+  ],
+  "25": [
+    "本周初始掌握度",
+    "1、显示说明\n1.1、展示当前周报统计周期开始时，该知识点的掌握状态。\n\n1.2、字段名称使用【本周初始掌握度】。\n\n1.3、页面仅展示掌握状态，不展示具体掌握度数值。\n\n1.4、以12月1日—12月7日周报为例，本周初始掌握状态根据12月1日00:00:00时的掌握度原始数值进行映射。\n\n1.5、掌握状态包括：\n- 未练习\n- 未掌握\n- 初步掌握\n- 基本掌握\n- 熟练掌握\n- 精通\n\n2、数据规则\n2.1、未掌握、初步掌握、基本掌握、熟练掌握、精通对应的掌握度区间，从自适应学习系统配置后台获取。\n\n2.2、本周初始掌握度原始数值及对应掌握状态同时保存为当前周报快照。\n\n3、异常情况处理\n3.1、本周周一00:00:00时，学生在该知识点没有历史掌握度结果时，显示【未练习】。\n\n3.2、不将【未练习】映射为【未掌握】，也不按照0参与掌握等级映射。"
+  ],
+  "26": [
+    "本周最终掌握度",
+    "1、显示说明\n1.1、展示当前周报统计截止时，该知识点的最终掌握状态。\n\n1.2、字段名称使用【本周最终掌握度】。\n\n1.3、页面仅展示掌握状态，不展示具体掌握度数值。\n\n1.4、以12月1日—12月7日周报为例，本周最终掌握状态根据12月7日23:59:59时的最终掌握度原始数值进行映射。\n\n1.5、掌握状态包括：\n- 未掌握\n- 初步掌握\n- 基本掌握\n- 熟练掌握\n- 精通\n\n2、数据规则\n2.1、各掌握状态对应的掌握度区间，从自适应学习系统配置后台获取。\n\n2.2、本周最终掌握度原始数值及对应掌握状态同时保存为当前周报快照。\n\n2.3、本周最终掌握度原始数值虽然不在页面展示，但仍用于：\n- 重点关注优先级计算\n- 继续努力优先级计算\n- 知识点状态列表排序\n- 本周新增掌握计算\n- 本周等级突破计算\n\n2.4、配置后台后续调整掌握状态区间时，不重新计算历史周报中的本周最终掌握状态。"
+  ],
+  "27": [
+    "知识点状态",
+    "1、显示说明——本质和日报的逻辑一致，只是观察周期变成了一周，以及无数据时的提示文案不同\n1.1、【学科学情】区域显示【知识点状态】模块。\n\n1.2、知识点状态根据当前选中的学科展示本周有效练习过的全部知识点。\n\n1.3、进入知识点状态列表的知识点必须满足：\n- 本周存在有效题目练习数据\n- 在本周周日23:59:59前完成掌握度计算或更新\n\n1.4、展示范围包括：\n- 掌握状态提升的知识点\n- 掌握状态下降的知识点\n- 掌握度重新计算但最终掌握状态不变的知识点\n- 来源于自适应学习系统题目练习的知识点\n- 来源于作业系统有效批改结果的知识点\n\n1.5、以下知识点不展示：\n- 仅有资源学习行为，但本周未产生有效题目练习及掌握度更新的知识点\n- 未完成练习的知识点\n- 未完成批改的知识点\n- 本周统计截止前未完成掌握度计算或更新的知识点\n\n1.6、同一知识点本周无论产生多少次练习或掌握度更新，只展示一行。\n\n2、统计口径\n2.1、知识点状态数据来源包括：\n- 自适应学习系统\n- 作业系统\n\n2.2、自适应学习系统中的知识点满足以下条件时进入列表：\n- 完成知识点题目练习\n- 完成有效批改\n- 本周周日23:59:59前完成掌握度计算或更新\n\n2.3、作业系统中的知识点满足以下条件时进入列表：\n- 完成老师布置的作业\n- 作业题目关联对应知识点\n- 本周统计截止前完成有效批改\n- 本周统计截止前完成掌握度计算或更新\n\n2.4、同一知识点在自适应学习系统和作业系统均产生掌握度更新时，只展示一条记录。\n\n2.5、同一知识点本周存在多次掌握度更新时：\n- 本周初始掌握状态取周一00:00:00时的数据\n- 本周最终掌握状态取周日23:59:59时的数据\n\n3、展示通用规则\n3.1、知识点状态中所有掌握度字段均只展示掌握状态，不展示具体掌握度数值。\n\n3.2、系统仍保存掌握度原始数值，用于：\n- 掌握状态映射\n- 知识点列表排序\n- 下周建议推荐\n- 新增掌握计算\n- 等级突破计算\n- 历史周报数据追溯\n\n3.3、历史周报同时保存掌握度原始数值及当时对应的掌握状态。\n\n3.4、后续配置后台调整掌握状态区间时，不重新计算历史周报列表中的掌握状态。\n\n4、展示顺序\n4.1、知识点状态已经按照当前选中学科进行筛选，因此列表中仅展示一个学科的数据。\n\n4.2、同一学科内按照本周最终掌握度原始数值从高到低排序。\n\n4.3、本周最终掌握度原始数值相同时，按照知识点ID从小到大排序。\n\n4.4、页面虽然不展示掌握度原始数值，但不影响系统使用原始数值执行列表排序。\n\n5、当前学科无数据\n5.1、当前选中学科本周没有符合知识点状态统计条件的数据时，保留【知识点状态】模块。\n\n5.2、列表区域显示缺省图及提示文案：\n【本周暂无该学科的知识点练习数据~】\n\n5.3、当前学科无知识点状态数据时，不展示分页。"
+  ],
+  "28": [
+    "掌握程度",
+    "1、显示说明——同日报\n1.1、知识点状态模块右上角显示掌握程度图例。\n1.2、图例包括：\n- 精通\n- 熟练掌握\n- 基本掌握\n- 初步掌握\n- 未掌握\n1.3、不同掌握状态使用不同颜色进行区分。\n1.4、各掌握状态对应的具体掌握度区间，从自适应学习系统配置后台获取。\n1.5、【未练习】属于无历史掌握度结果状态，不作为正常掌握程度加入图例。"
+  ],
+  "29": [
+    "知识点状态说明",
+    "1、显示说明\n1.1、知识点状态表格上方显示当前周报知识点数据说明。\n\n1.2、文案根据当前查看周次及学科动态展示。\n\n1.3、参考文案：\n【以下是你12月1日—12月7日在当前学科练习过的所有知识点，可以查看本周初始、本周最终的掌握状态。】"
+  ],
+  "30": [
+    "学科",
+    "1、显示说明\n1.1、展示当前知识点所属学科。\n1.2、虽然知识点状态已经根据学科筛选，但表格中仍保留【学科】字段。\n1.3、当前列表中的所有知识点均属于用户当前选中的同一学科。"
+  ],
+  "31": [
+    "知识点名称",
+    "1、显示说明\n1.1、展示知识点的标准名称。\n\n1.2、知识点名称使用可点击样式展示。\n\n2、操作说明\n2.1、点击知识点名称，显示对应知识点的信息浮层。\n\n2.2、点击其他知识点名称时，关闭原知识点浮层，并显示新点击知识点的信息浮层。\n\n2.3、点击页面其他空白区域时，关闭知识点信息浮层。\n\n2.4、再次点击当前已经展开浮层对应的知识点名称时，关闭该知识点浮层。\n\n2.5、切换周次时，关闭当前已经展开的知识点信息浮层。\n\n2.6、切换学科时，关闭当前已经展开的知识点信息浮层。\n\n2.7、离开学情报告页面时，关闭知识点信息浮层。\n\n2.8、用户滚动报告页面时，关闭当前已经展开的知识点信息浮层，避免浮层位置与对应知识点行发生错位。"
+  ],
+  "32": [
+    "知识点浮层 · 当前掌握状态",
+    "同日报\n\n1、显示说明\n1.1、知识点信息浮层中显示当前知识点的掌握状态。\n\n1.2、页面仅展示掌握状态，不展示具体掌握度数值。\n\n1.3、浮层掌握状态沿用日报当前最终规则：展示该知识点当前最新掌握状态。\n\n1.4、因此查看历史周报时：\n- 周报表格中的【本周最终掌握状态】展示历史周报截止时保存的状态快照\n- 点击知识点后，浮层中的【掌握状态】展示知识点当前最新状态\n\n1.5、知识点当前没有有效掌握度结果时，显示【未练习】。\n\n2、数据规则\n2.1、历史周报中的本周最终掌握度原始数值仍作为周报快照保存，不因浮层展示当前最新状态而发生变化。\n\n2.2、浮层读取当前最新掌握状态，不重新计算或覆盖历史周报中的掌握状态数据。"
+  ],
+  "33": [
+    "知识点浮层 · 考频",
+    "同日报\n\n1、显示说明\n1.1、知识点信息浮层中显示当前知识点的考频信息。\n\n2、数据规则\n2.1、考频信息从配置后台获取。\n2.2、考频由配置后台教研手动配置，当前系统只负责读取和展示。\n2.3、查看历史周报时，考频允许读取配置后台当前最新返回结果，不要求保存历史考频快照。\n2.4、考频信息的实时变化不影响历史周报中的掌握度状态快照。"
+  ],
+  "34": [
+    "知识点浮层 · 去学习",
+    "1、显示说明\n1.1、知识点信息浮层中显示【去学习】按钮。\n\n2、操作说明\n2.1、点击【去学习】，进入该知识点对应的专项学习中心页面。\n\n2.2、从历史周报点击【去学习】时，仍按照当前知识点ID执行跳转。\n\n2.3、进入专项学习中心后，学习资源、资源配置等按照该知识点当前最新可用内容处理。\n\n2.4、用户从专项学习中心返回时，返回当前周报页面及原查看周次。"
+  ],
+  "35": [
+    "本周初始掌握度",
+    "1、显示说明\n1.1、展示当前周报统计周期开始时，该知识点的掌握状态。\n\n1.2、页面仅展示掌握状态，不展示具体掌握度数值。\n\n1.3、以12月1日—12月7日周报为例，取12月1日00:00:00时的掌握度状态。\n1.4、掌握状态包括：\n- 未练习\n- 未掌握\n- 初步掌握\n- 基本掌握\n- 熟练掌握\n- 精通\n\n2、数据规则\n2.1、本周初始掌握度原始数值及对应状态均保存为当前周报快照。\n\n3、异常情况处理\n3.1、本周开始时没有历史掌握度结果，显示【未练习】。\n\n3.2、不将【未练习】映射为【未掌握】或0%。"
+  ],
+  "36": [
+    "本周最终掌握度",
+    "1、显示说明\n1.1、展示当前周报统计截止时，该知识点的最终掌握状态。\n\n1.2、页面仅展示掌握状态，不展示具体掌握度数值。\n\n1.3、以12月1日—12月7日周报为例，取12月7日23:59:59时的最终掌握度结果。\n1.4、掌握状态包括：\n- 未掌握\n- 初步掌握\n- 基本掌握\n- 熟练掌握\n- 精通\n\n2、数据规则\n2.1、本周最终掌握度原始数值及对应状态均保存为当前周报快照。\n\n2.2、本周最终掌握度原始数值用于知识点状态列表排序及下周建议计算。\n\n2.3、历史周报生成后，不因知识点后续掌握度变化更新该字段。"
+  ],
+  "37": [
+    "累计练习习题数",
+    "1、显示说明——本质和日报逻辑一致\n1.1、展示截至当前周报统计截止时间，学生在该知识点上的历史累计练习题目数量。\n\n1.2、该字段展示历史累计数据，不是本周练习题量。\n\n2、统计口径\n2.1、累计练习习题数同时包含：\n- 自适应学习系统中完成的练习题目\n- 作业系统中完成的作业题目\n\n2.2、题目完成有效提交并形成有效批改结果后，计入对应知识点累计练习习题数。\n\n2.3、未提交、未完成批改或未形成有效作答结果的题目，不计入累计练习习题数。\n\n2.4、同一道题只关联一个知识点时，该题计入该知识点累计题量。\n\n2.5、同一道题同时关联多个知识点时，该题分别计入每一个关联知识点。\n\n2.6、因此，不同知识点累计练习习题数相加后，可能大于学生实际完成的去重题目总数。\n\n2.7、同一道题在不同练习批次中被学生重复作答，并分别形成有效批改结果时，按照每次有效作答记录分别累计，不按照题目ID去重。\n\n2.8、以12月1日—12月7日周报为例，累计练习习题数统计截至12月7日23:59:59产生的全部有效历史练习数据。\n\n2.9、周报生成后，该累计题量保存为当前周报快照；后续新增练习不更新历史周报中的累计题量。"
+  ],
+  "38": [
+    "分页器",
+    "1、显示说明\n1.1、知识点状态列表按照当前选中学科的数据独立分页。\n\n1.2、每页最多展示10个知识点。\n\n1.3、当前选中学科知识点数量不超过10个时，不展示分页控件。\n\n1.4、当前选中学科知识点数量超过10个时，页面底部展示分页控件。\n\n1.5、总页数按照以下方式计算：\n【总页数＝当前选中学科知识点总数÷10，向上取整】\n\n2、操作说明\n2.1、点击具体页码，切换至对应页。\n2.2、点击分页【上一页】，切换至当前页的上一页。\n2.3、点击分页【下一页】，切换至当前页的下一页。\n2.4、当前为第1页时，【上一页】置灰不可点击。\n2.5、当前为最后一页时，【下一页】置灰不可点击。\n2.6、切换分页时，关闭当前已经展开的知识点信息浮层。\n2.7、切换学科时，分页自动恢复至第1页。\n2.8、切换周次时，分页自动恢复至第1页。"
+  ],
+  "39": [
+    "学科筛选",
+    "1、显示说明\n1.1、【学科学情】标题右侧显示学科筛选入口。\n\n1.2、固定支持以下学科：\n- 英语\n- 数学\n- 物理\n- 化学\n- 生物\n\n1.3、学科筛选项不根据当前周是否存在数据动态增加或删除。\n\n1.4、学科展示顺序及默认选中学科，按照乐课网现有统一学科排序逻辑处理。\n\n1.5、进入一份周报后，默认选中当前支持学科中按照乐课网学科排序逻辑确定的默认学科。\n\n2、操作说明\n2.1、用户点击其他学科后，切换当前【学科学情】的查看学科。\n\n2.2、切换学科后，同时更新：\n- 下周建议\n- 知识点状态\n\n2.3、切换学科\n- 不影响顶部本周成就弹幕内容。\n- 知识点状态分页恢复至第1页。\n- 关闭当前已经展开的知识点信息浮层。\n\n2.6、切换周次后，无论上一周用户查看的是哪个学科，均恢复为系统默认学科。"
+  ]
 };
 const dayRows=[["数学","正数和负数","初步掌握","未掌握",104],["数学","有理数的大小比较","未掌握","未掌握",23],["数学","绝对值","未掌握","未掌握",27]];
-const weekRows=[["英语","定语从句","优秀","较弱",2],["英语","重点词汇","优秀","较弱",2],["英语","词汇搭配","优秀","一般",2],["英语","语法专项","优秀","良好",2],["英语","状语从句","优秀","优秀",2]];
-const focusRows=[["英语","间接引语","较弱","较弱"],["英语","副词短语","一般","较弱"]];
-const continueRows=[["英语","间接引语","一般","良好"],["英语","副词短语","一般","良好"]];
-const levels={"未掌握":"weak","初步掌握":"initial","较弱":"weak","一般":"fair","良好":"good","优秀":"excellent"};
+const weekRows=[["英语","定语从句","熟练掌握","精通",2],["英语","重点词汇","基本掌握","熟练掌握",2],["英语","词汇搭配","初步掌握","基本掌握",2],["英语","语法专项","精通","初步掌握",2],["英语","状语从句","未练习","未掌握",2]];
+const focusRows=[["英语","语法专项","精通","初步掌握"],["英语","间接引语","基本掌握","未掌握"]];
+const continueRows=[["英语","状语从句","未练习","未掌握"],["英语","词汇搭配","初步掌握","基本掌握"]];
+const levels={"未练习":"unpracticed","未掌握":"weak","初步掌握":"initial","基本掌握":"fair","熟练掌握":"good","精通":"excellent"};
+const levelLegend=["精通","熟练掌握","基本掌握","初步掌握","未掌握"];
 const app=document.getElementById("app"),review=document.getElementById("review"),toggle=document.getElementById("notesToggle"),dialog=document.getElementById("dialog");
 let mode=location.hash==="#weekly"?"weekly":"daily",page=1,dayOffset=0,weekOffset=0;
 function n(id){return mode==="weekly"?'<button type="button" class="note" data-note="'+id+'" title="'+notes[id][0]+'" aria-label="'+id+' '+notes[id][0]+'">'+String(id).padStart(2,"0")+'</button>':""}
@@ -130,7 +286,7 @@ function pill(s){return '<span class="badge '+(levels[s]||"")+'">'+s+'</span>'}
 function dateAt(base,delta){const d=new Date(base+"T12:00:00");d.setDate(d.getDate()+delta);return d}
 function md(d){return (d.getMonth()+1)+"月"+d.getDate()+"日"}
 function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
-function dateText(){if(mode==="daily"){const d=dateAt("2026-12-18",dayOffset);return md(d)+" 周"+"日一二三四五六"[d.getDay()]}return md(dateAt("2025-11-30",weekOffset*7))+"–"+md(dateAt("2025-12-07",weekOffset*7))}
+function dateText(){if(mode==="daily"){const d=dateAt("2026-12-18",dayOffset);return md(d)+" 周"+"日一二三四五六"[d.getDay()]}return md(dateAt("2025-12-01",weekOffset*7))+"–"+md(dateAt("2025-12-07",weekOffset*7))}
 function controls(){return '<div class="controls"><div><div class="tabs" role="tablist" aria-label="报告类型"><button role="tab" data-mode="daily" aria-selected="'+(mode==="daily")+'">日报</button><button role="tab" data-mode="weekly" aria-selected="'+(mode==="weekly")+'">周报</button></div>'+n(1)+n(2)+'</div><div class="date-controls"><button data-shift="-1" aria-label="上一'+(mode==="daily"?"日":"周")+'">‹</button>'+n(4)+'<label class="date-label">▦ <span>'+dateText()+'</span> ▾<input type="date" aria-label="选择日期" id="dateInput" value="'+iso(mode==="daily"?dateAt("2026-12-18",dayOffset):dateAt("2025-12-07",weekOffset*7))+'"></label>'+n(3)+'<button data-shift="1" aria-label="下一'+(mode==="daily"?"日":"周")+'">›</button>'+n(5)+n(6)+n(7)+'</div></div>'}
 function table(headers,rows,kind,ids=[]){return '<table class="'+(kind==="knowledge"?"knowledge-table":"")+'"><thead><tr>'+headers.map((h,i)=>'<th scope="col">'+h+(ids[i]?n(ids[i]):"")+'</th>').join("")+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map((v,i)=>{let content=v;if(i===1&&kind==="knowledge")content='<button class="link" data-point="'+v+'">'+v+'</button>';else if(i===1&&kind==="recommendation")content=v;else if(i>=2&&levels[v])content=pill(v);else if(v==="再学一次")content='<button class="link" data-learn="'+r[1]+'">再学一次</button>';return '<td>'+content+'</td>'}).join("")+'</tr>').join("")+'</tbody></table>'}
 const robot='<svg class="robot" viewBox="0 0 160 160" aria-label="绿色庆祝机器人插画" role="img"><defs><linearGradient id="shell" x2="1" y2="1"><stop stop-color="#c4f96a"/><stop offset="1" stop-color="#39bc72"/></linearGradient><linearGradient id="face" x2="0" y2="1"><stop stop-color="#18352f"/><stop offset="1" stop-color="#071f20"/></linearGradient></defs><g stroke-linecap="round" stroke-linejoin="round"><path d="M81 33 Q77 15 90 10" fill="none" stroke="#6acd55" stroke-width="6"/><ellipse cx="73" cy="12" rx="11" ry="7" fill="#8fe46a" transform="rotate(35 73 12)"/><ellipse cx="91" cy="10" rx="10" ry="7" fill="#66ce51" transform="rotate(-30 91 10)"/><path d="M48 75 Q20 80 33 107 L45 100" fill="none" stroke="#6ed653" stroke-width="12"/><path d="M117 74 Q140 80 140 60" fill="none" stroke="#6bd45c" stroke-width="12"/><path d="M132 63 L132 43 Q138 32 143 46 L143 51 L152 51 Q158 61 150 70 L140 75Z" fill="#81de65" stroke="#50b94b" stroke-width="2"/><path d="M66 109 L62 132 M96 109 L99 132" stroke="#5abf64" stroke-width="10"/><path d="M63 129 Q47 124 45 137 Q44 145 69 145 L73 133Z" fill="#ec5148"/><path d="M98 129 Q112 126 118 138 Q122 147 94 146 L90 134Z" fill="#ec5148"/><path d="M45 141 Q59 148 71 141 M94 142 Q107 148 118 141" fill="none" stroke="#fff" stroke-width="5"/><rect x="39" y="29" width="86" height="84" rx="23" fill="url(#shell)" stroke="#8ee86a" stroke-width="3" transform="rotate(-5 82 71)"/><rect x="48" y="38" width="69" height="64" rx="16" fill="url(#face)" transform="rotate(-5 82 71)"/><path d="M58 59 L71 65 L58 72 M87 62 Q96 52 106 63 M72 79 Q82 91 94 78" fill="none" stroke="#61f2b7" stroke-width="4"/></g></svg>';
@@ -144,14 +300,15 @@ const bubbles=[
 [["","你已经连续学习 <strong>3</strong> 天了！位于学习天数榜的 第 <strong>1</strong> 名！"],["🤩","你已经连续学习 <strong>3</strong> 天了！位于学习天数榜的 第 <strong>1</strong> 名！"],["🥳","你超棒的！"]]
 ];
 function barrage(){return '<div class="barrage">'+bubbles.map((row,i)=>'<div class="barrage-row" style="--offset:-'+[55,230,170,65][i]+'px">'+row.map(b=>'<div class="bubble">'+(b[0]?'<span class="emoji">'+b[0]+'</span>':"")+'<span>'+b[1]+'</span></div>').join("")+'</div>').join("")+'</div>'}
-function weekly(){return '<section class="hero week-hero">'+controls()+'<div class="note-cluster" style="padding:0 18px">'+n(8)+'</div>'+barrage()+'<div class="note-cluster" style="padding:0 18px">'+[9,10,11,12,13,14,15].map(n).join("")+'</div></section><section class="panel"><div class="week-heading"><div class="subject-left"><span class="subject-banner">学科学情</span>'+n(16)+'</div><div><select aria-label="学科筛选"><option>英语</option></select>'+n(17)+'</div></div><h2 class="section-title">下周建议'+n(18)+n(19)+'</h2><p class="description"><span style="color:#24a8ec">●</span> 建议内容生成于2025年11月30日（周日）23:59:59，仅代表对这一日学习结果的建议。'+n(20)+'</p><div class="week-group"><div class="tip red"><b>🎯 重点关注'+n(21)+'</b><span>本周该部分知识点掌握状态出现下降，建议下周优先进行复习和巩固~</span></div>'+table(["学科","知识点","本周初始掌握度","本周学后掌握度"],focusRows,"recommendation")+'</div><div class="week-group"><div class="tip orange"><b>💡 继续努力'+n(22)+'</b><span>知识点当前仍有继续巩固空间，建议下周继续学习或练习，进一步提升掌握状态。</span></div>'+table(["学科","知识点","本周初始掌握度","本周学后掌握度"],continueRows,"recommendation",[23,24,25,26])+'</div></section><section class="panel"><div class="week-heading"><h2 class="section-title">知识点状态'+n(27)+'</h2><div class="legend"><button class="help" data-help="weekly">掌握程度<span>?</span></button>'+n(28)+'<span><i class="dot" style="background:#62c89c"></i>优秀</span><span><i class="dot" style="background:#239bed"></i>良好</span><span><i class="dot" style="background:#f3a11b"></i>一般</span><span><i class="dot" style="background:#f05a60"></i>较弱</span></div></div><div class="info"><span style="color:#25a8e8">●</span> 以下是你12月1日—12月7日在当前学科练习过的所有知识点，可以查看本周初始、本周最终的掌握状态。'+n(29)+'</div>'+table(["学科","知识点名称","本周学前掌握度","本周学后掌握度","累计练习习题数"],page===1?weekRows:[],"knowledge",[30,31,35,36,37])+(page!==1?'<div class="empty">该页暂无原型示例数据</div>':"")+'<div class="note-cluster">'+n(32)+n(33)+n(34)+'</div><div class="pagination"><span style="margin-right:12px"><select aria-label="知识点学科筛选"><option>英语</option></select>'+n(39)+'</span>'+n(38)+'<button data-page="'+(page-1)+'" '+(page===1?"disabled":"")+'>上一页</button>'+[1,2,3].map(p=>'<button class="'+(p===page?"active":"")+'" data-page="'+p+'">'+p+'</button>').join("")+'<button data-page="'+(page+1)+'" '+(page===3?"disabled":"")+'>下一页</button></div></section>'}
-function show(title,body){document.getElementById("dialogTitle").textContent=title;document.getElementById("dialogBody").textContent=body;dialog.showModal()}
-function render(){app.classList.toggle("show-notes",mode==="weekly"&&toggle.checked);review.hidden=mode!=="weekly";const offset=mode==="daily"?dayOffset:weekOffset;if(offset!==0){app.innerHTML='<section class="hero '+(mode==="daily"?"day-hero":"week-hero")+'">'+controls()+'<div class="empty">该日期暂无原型示例数据</div></section><p class="demo">日期切换仅用于预览交互，实际报告生成规则待确认。</p>'}else app.innerHTML=mode==="daily"?daily():weekly()}
+function weekly(){return '<section class="hero week-hero">'+controls()+'<div class="note-cluster" style="padding:0 18px">'+n(8)+'</div>'+barrage()+'<div class="note-cluster" style="padding:0 18px">'+[9,10,11,12,13,14,15].map(n).join("")+'</div></section><section class="panel"><div class="week-heading"><div class="subject-left"><span class="subject-banner">学科学情</span>'+n(16)+'</div><div><select aria-label="学科筛选"><option>英语</option></select>'+n(17)+'</div></div><h2 class="section-title">下周建议'+n(18)+n(19)+'</h2><p class="description"><span style="color:#24a8ec">●</span> 建议内容数据统计截止至2025年12月7日（周日）23:59:59，仅代表本周学习结果及知识点掌握度变化情况的综合建议。'+n(20)+'</p><div class="week-group"><div class="tip red"><b>🎯 重点关注'+n(21)+'</b><span>本周该部分知识点掌握状态出现下降，建议下周优先进行复习和巩固~</span></div>'+table(["学科","知识点","本周初始掌握度","本周最终掌握度"],focusRows,"recommendation",[23,24,25,26])+'</div><div class="week-group"><div class="tip orange"><b>💡 继续努力'+n(22)+'</b><span>知识点当前仍有继续巩固空间，建议下周继续学习或练习，进一步提升掌握状态。</span></div>'+table(["学科","知识点","本周初始掌握度","本周最终掌握度"],continueRows,"recommendation")+'</div><div class="knowledge-section"><div class="week-heading"><h2 class="section-title">知识点状态'+n(27)+'</h2><div class="legend"><button class="help" data-help="weekly">掌握程度<span>?</span></button>'+n(28)+''+levelLegend.map(pill).join("")+'</div></div><div class="info"><span style="color:#25a8e8">●</span> 以下是你12月1日—12月7日在当前学科练习过的所有知识点，可以查看本周初始、本周最终的掌握状态。'+n(29)+'</div>'+table(["学科","知识点名称","本周初始掌握度","本周最终掌握度","累计练习习题数"],page===1?weekRows:[],"knowledge",[30,31,35,36,37])+(page!==1?'<div class="empty">该页暂无原型示例数据</div>':"")+'<div class="note-cluster notes-only" aria-label="知识点浮层注释"><span style="font-size:12px;color:#8d9993">知识点浮层：</span>'+n(32)+n(33)+n(34)+'</div><div class="pagination"><span style="margin-right:12px"><select aria-label="知识点学科筛选"><option>英语</option></select>'+n(39)+'</span>'+n(38)+'<button data-page="'+(page-1)+'" '+(page===1?"disabled":"")+'>上一页</button>'+[1,2,3].map(p=>'<button class="'+(p===page?"active":"")+'" data-page="'+p+'">'+p+'</button>').join("")+'<button data-page="'+(page+1)+'" '+(page===3?"disabled":"")+'>下一页</button></div></div></section>'}
+function show(title,body){document.getElementById("pointFields").hidden=true;document.getElementById("dialogTitle").textContent=title;const el=document.getElementById("dialogBody");el.textContent=body;el.scrollTop=0;dialog.showModal()}
+function render(){app.classList.toggle("show-notes",mode==="weekly"&&toggle.checked);review.hidden=mode!=="weekly";const offset=mode==="daily"?dayOffset:weekOffset;if(offset!==0){app.innerHTML='<section class="hero '+(mode==="daily"?"day-hero":"week-hero")+'">'+controls()+'<div class="empty">该日期暂无原型示例数据</div></section><p class="demo">日期切换仅用于原型预览，实际周报生成及加载规则见角标注释。</p>'}else app.innerHTML=mode==="daily"?daily():weekly()}
 function changeMode(value){mode=value;page=1;location.hash=mode==="weekly"?"weekly":"daily";render();window.scrollTo(0,0)}
-app.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.mode){changeMode(b.dataset.mode);return}if(b.dataset.note){const id=Number(b.dataset.note),v=notes[id];show(String(id).padStart(2,"0")+" · "+v[0],v[1]);return}if(b.dataset.shift){if(mode==="daily")dayOffset+=Number(b.dataset.shift);else weekOffset+=Number(b.dataset.shift);render();return}if(b.dataset.page){page=Math.max(1,Math.min(3,Number(b.dataset.page)));render();return}if(b.dataset.help){show("掌握程度",mode==="weekly"?"当前保留原周报示例等级：优秀、良好、一般、较弱。具体等级及规则待后续确认。":"当前日报沿用截图中的掌握程度展示，具体等级说明待补充。");return}if(b.dataset.point){const r=(mode==="weekly"?weekRows:dayRows).find(x=>x[1]===b.dataset.point);show(b.dataset.point,"掌握度："+(mode==="weekly"?r[3]:r[2])+"\n考频：待补充\n去学习：原应用入口不在本次复原范围。");return}if(b.dataset.learn){show(b.dataset.learn,"再学一次：原应用学习页面不在本次复原范围。")}});
+app.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.mode){changeMode(b.dataset.mode);return}if(b.dataset.note){const id=Number(b.dataset.note),v=notes[id];show(String(id).padStart(2,"0")+" · "+v[0],v[1]);return}if(b.dataset.shift){if(mode==="daily")dayOffset+=Number(b.dataset.shift);else weekOffset+=Number(b.dataset.shift);render();return}if(b.dataset.page){page=Math.max(1,Math.min(3,Number(b.dataset.page)));render();return}if(b.dataset.help){show("掌握程度",mode==="weekly"?"掌握程度由低到高：未掌握、初步掌握、基本掌握、熟练掌握、精通。未练习表示没有历史掌握度结果，不属于有效掌握等级。各等级区间以配置后台为准。":"当前日报沿用截图中的掌握程度展示，具体等级说明待补充。");return}if(b.dataset.point){const r=(mode==="weekly"?weekRows:dayRows).find(x=>x[1]===b.dataset.point);if(mode==="weekly"){show(b.dataset.point,"");const fields=document.getElementById("pointFields");fields.innerHTML='<div style="margin-bottom:14px">当前掌握程度（示例）：'+pill(r[3])+n(32)+'</div><div style="margin-bottom:14px">考频：高频'+n(33)+'</div><div style="margin-bottom:14px"><button class="link" id="pointLearn">去学习</button>'+n(34)+'</div><p class="demo">当前掌握度与考频为原型示例，真实业务读取当前最新数据。</p>';fields.classList.toggle("show-notes",toggle.checked);fields.hidden=false;}else show(b.dataset.point,"掌握度："+r[2]+"\n考频：待补充\n去学习：原应用入口不在本次复原范围。");return}if(b.dataset.learn){show(b.dataset.learn,"再学一次：原应用学习页面不在本次复原范围。")}});
 app.addEventListener("change",e=>{if(e.target.id!=="dateInput"||!e.target.value)return;const base=mode==="daily"?"2026-12-18":"2025-12-07";const diff=Math.round((Date.parse(e.target.value)-Date.parse(base))/86400000);if(mode==="daily")dayOffset=diff;else weekOffset=Math.round(diff/7);render()});
 toggle.addEventListener("change",render);
 window.addEventListener("hashchange",()=>{const v=location.hash==="#weekly"?"weekly":"daily";if(v!==mode){mode=v;page=1;render()}});
+document.getElementById("pointFields").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.note){const id=Number(b.dataset.note),v=notes[id];dialog.close();show(String(id).padStart(2,"0")+" · "+v[0],v[1]);}else if(b.id==="pointLearn"){dialog.close();show("去学习","专项学习中心为原有应用页面，不在本次原型范围。")}});
 document.getElementById("close").onclick=()=>dialog.close();
 document.getElementById("back").onclick=()=>show("返回","应用首页及原有入口不在本次复原范围。");
 render();
