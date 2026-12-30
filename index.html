@@ -129,6 +129,58 @@ dialog::backdrop{background:#233d3030}dialog h3{margin:0 0 12px;font-size:17px}d
 .note-panel-body .note-pending .note-line:last-child{margin-bottom:0}
 @media(max-width:600px){.note-panel{width:calc(100vw - 24px);max-height:66vh}.note-panel-head{padding:10px 12px}.note-panel-body{padding:10px 12px 14px}}
 
+
+/* 业务审核反馈：仅存储在当前浏览器，批量复制后由用户发送到对话。 */
+.review-control>label{display:flex;align-items:center;gap:5px;white-space:nowrap}
+.feedback-summary-button{color:#248451;font-size:12px;font-weight:650;padding:3px 7px;border-radius:5px;background:#eaf9ef;white-space:nowrap}
+.feedback-summary-button:hover,.feedback-primary:hover{filter:brightness(.97)}
+.note[data-feedback-state="pending"]::after,.note[data-feedback-state="sent"]::after{content:"";position:absolute;top:-2px;right:-2px;width:6px;height:6px;border-radius:50%;border:1px solid #fff;background:#ef9c26}
+.note[data-feedback-state="sent"]::after{background:#38af71}
+.note-feedback-footer{flex:0 0 auto;border-top:1px solid #e7ece8;background:#f9fcfa;border-radius:0 0 12px 12px;padding:8px 13px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.note-feedback-toggle{font-weight:700;color:#268857;padding:6px 8px;border-radius:5px;background:#e7f7ed;white-space:nowrap}
+.note-feedback-count{font-size:12px;color:#75897c;white-space:nowrap}
+.note-feedback-editor{flex:0 0 auto;max-height:min(43vh,350px);overflow:auto;overscroll-behavior:contain;background:#f9fcfa;padding:0 13px 12px;border-radius:0 0 12px 12px}
+.note-feedback-editor label{font-size:12px;color:#567060;font-weight:650;display:block;margin:4px 0}
+.note-feedback-types{display:flex;gap:6px;flex-wrap:wrap;margin:3px 0 7px}
+.note-feedback-types input{position:absolute;opacity:0;width:0;height:0}
+.note-feedback-types label{margin:0;cursor:pointer;font-size:12px;font-weight:500}
+.note-feedback-types label span{display:block;padding:5px 10px;border:1px solid #d7e5dc;border-radius:5px;background:white;color:#4b6254}
+.note-feedback-types input:checked+span{background:#e4fbec;color:#177a46;border-color:#73c99a;font-weight:700}
+.note-feedback-types input:focus-visible+span{outline:2px solid #1689cb;outline-offset:2px}
+.note-feedback-editor textarea,.feedback-export{width:100%;display:block;resize:vertical;border:1px solid #dce7df;border-radius:6px;padding:9px;font:inherit;font-size:13px;line-height:1.6;background:#fff;color:#303539}
+.note-feedback-editor textarea{min-height:74px;max-height:180px}
+.note-feedback-editor textarea:focus,.feedback-export:focus{outline:2px solid #8dd6ac;border-color:#8dd6ac}
+.feedback-editor-tools,.feedback-batch-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0}
+.feedback-primary,.feedback-secondary{border-radius:6px;padding:6px 11px;font-size:13px;font-weight:600}
+.feedback-primary{background:#48bd81;color:#fff}
+.feedback-secondary{background:#fff;border:1px solid #d5e3da;color:#456151}
+.feedback-primary:disabled,.feedback-secondary:disabled{opacity:.45;cursor:not-allowed}
+.feedback-hint{color:#84948a;font-size:12px;line-height:1.45;flex:1}
+.feedback-hint.error{color:#b64b37}
+.feedback-history{display:grid;gap:5px;margin-top:7px}
+.feedback-card{border:1px solid #e0e9e2;border-radius:6px;background:#fff;padding:7px 9px;display:flex;align-items:center;gap:7px;font-size:12px;min-width:0}
+.feedback-card-main{min-width:0;flex:1;display:grid;gap:2px}
+.feedback-card-summary{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#4c5a51}
+.feedback-type-label{color:#3b6951;font-weight:650}
+.feedback-state-label{color:#a36d23;font-size:11px;white-space:nowrap}
+.feedback-state-label.sent{color:#489b69}
+.feedback-mini{padding:3px 5px;background:none;color:#43855d;font-size:12px;white-space:nowrap}
+.feedback-mini.danger{color:#b56e63}
+#feedbackDialog{width:min(760px,95vw);max-height:88vh;padding:0;border-radius:13px;overflow:hidden}
+.feedback-batch-header{padding:16px 20px;border-bottom:1px solid #e7ece9;display:flex;align-items:center;justify-content:space-between}
+.feedback-batch-header h2{font-size:17px;margin:0;color:#2b4937}
+.feedback-batch-body{padding:14px 20px 18px;max-height:calc(88vh - 65px);overflow:auto;overscroll-behavior:contain}
+.feedback-batch-body p{max-height:none;overflow:visible;margin:0 0 9px;line-height:1.5;font-size:13px;color:#5b7062}
+.feedback-batch-list{display:grid;gap:7px;max-height:245px;overflow:auto;overscroll-behavior:contain;margin-bottom:12px}
+.feedback-batch-row{display:flex;align-items:flex-start;gap:9px;border:1px solid #e1e9e3;border-radius:7px;padding:9px;background:#fff;cursor:pointer;line-height:1.45}
+.feedback-batch-row input{accent-color:#45bb7b;margin-top:4px}
+.feedback-batch-row strong{display:block;color:#335b46;font-size:13px;margin-bottom:3px}
+.feedback-batch-row span{display:block;font-size:13px;color:#536259;white-space:pre-wrap;overflow-wrap:anywhere}
+.feedback-export{min-height:90px;max-height:190px;resize:vertical}
+.feedback-batch-message{font-size:12px!important;color:#427b53!important;min-height:16px}
+.feedback-batch-empty{padding:18px 8px;text-align:center;color:#8a9b90;background:#f7faf8;border-radius:6px;font-size:13px}
+@media(max-width:600px){.review-control{gap:4px;padding:6px 8px}.feedback-batch-header{padding:12px 14px}.feedback-batch-body{padding:10px 14px}.note-feedback-editor{max-height:42vh}.note-feedback-types label span{padding:4px 7px}}
+
 .empty{text-align:center;padding:36px;color:#999}.demo{font-size:12px;color:#88938e;margin:8px 0}
 [hidden]{display:none!important}
 @media(max-width:750px){main{padding:12px 12px 24px}.achievement{width:86%;padding:40px 14px 18px}.hero-art{height:190px}.controls{padding:12px 10px 0;gap:6px}.tabs button{min-width:53px;padding:7px 10px}.date-controls{gap:4px}.date-label{padding:0 7px;font-size:13px}.date-controls button{width:24px}.panel{padding:15px 10px 20px}.subject-banner{margin-left:-16px;padding:6px 15px}.subject-left{gap:10px}table{font-size:12px}th,td{padding:13px 3px}.knowledge-table th:nth-child(2),.knowledge-table td:nth-child(2){padding-left:5px}.metric-title{padding:7px 8px}.metric-body>div{padding:0 7px}.metric-number{font-size:16px}.change{font-size:11px}.result-title{padding:10px 6px;font-size:13px}.result strong{font-size:16px;margin-left:3px}.result .metric-inline{font-size:12px}.tip{gap:6px}.tip b{font-size:15px}}
@@ -138,12 +190,36 @@ dialog::backdrop{background:#233d3030}dialog h3{margin:0 0 12px;font-size:17px}d
 <div class="tablet">
 <header><div class="status"><span>10:53</span><span>◈　◔　▱ 37%</span></div><div class="nav"><button class="back" id="back">❮ 返回</button><h1>学习报告</h1><span></span></div></header>
 <main id="app"></main>
-<label class="review-control" id="review" hidden><input type="checkbox" id="notesToggle" checked>业务角标 <a href="https://github.com/fyzengiris-ops/Adaptive-student-and-parents-report/blob/main/docs/weekly-report-review.md" target="_blank" rel="noopener" style="color:#32966a;margin-left:6px;border-left:1px solid #dce8e1;padding-left:8px">审核清单</a></label>
+<div class="review-control" id="review" hidden><label><input type="checkbox" id="notesToggle" checked>业务角标</label><button type="button" class="feedback-summary-button" id="feedbackSummaryBtn">汇总反馈（0）</button><a href="https://github.com/fyzengiris-ops/Adaptive-student-and-parents-report/blob/main/docs/weekly-report-review.md" target="_blank" rel="noopener" style="color:#32966a;margin-left:2px;border-left:1px solid #dce8e1;padding-left:8px">审核清单</a></div>
 <dialog id="dialog"><h3 id="dialogTitle"></h3><p id="dialogBody"></p><div id="pointFields" hidden></div><button class="close" id="close">关闭</button></dialog>
 <aside class="note-panel" id="notePanel" popover="manual" hidden role="region" aria-labelledby="notePanelTitle" tabindex="-1">
   <div class="note-panel-head"><span class="note-panel-number" id="notePanelNumber"></span><h2 class="note-panel-title" id="notePanelTitle"></h2><button id="notePanelClose" class="note-panel-close" type="button" aria-label="关闭注释">×</button></div>
   <div id="notePanelBody" class="note-panel-body" tabindex="0" aria-label="业务注释内容"></div>
+  <div class="note-feedback-footer"><button class="note-feedback-toggle" id="feedbackToggle" type="button" aria-expanded="false" aria-controls="feedbackEditor">＋ 我的反馈</button><span class="note-feedback-count" id="feedbackAngleCount">待反馈 0</span></div>
+  <section class="note-feedback-editor" id="feedbackEditor" hidden aria-label="当前角标反馈">
+    <label>反馈类型</label>
+    <div class="note-feedback-types" id="feedbackTypes">
+      <label><input name="feedbackType" type="radio" value="修改意见" checked><span>修改意见</span></label>
+      <label><input name="feedbackType" type="radio" value="请 AI 审核"><span>请 AI 审核</span></label>
+      <label><input name="feedbackType" type="radio" value="补充业务场景"><span>补充业务场景</span></label>
+    </div>
+    <textarea id="feedbackInput" rows="3" aria-label="反馈内容" placeholder="描述你希望修改的规则、审核问题或具体业务场景……"></textarea>
+    <div class="feedback-editor-tools"><button type="button" id="feedbackAddAnother" class="feedback-primary">保存并另写一条</button><span id="feedbackSaveHint" class="feedback-hint">自动保存在当前浏览器，不会直接发送。</span></div>
+    <div class="feedback-history" id="feedbackHistory"></div>
+  </section>
 </aside>
+<dialog id="feedbackDialog" aria-labelledby="feedbackBatchTitle">
+  <div class="feedback-batch-header"><h2 id="feedbackBatchTitle">汇总业务审核反馈</h2><button id="feedbackBatchClose" class="note-panel-close" type="button" aria-label="关闭汇总">×</button></div>
+  <div class="feedback-batch-body">
+    <p>勾选本批要发送的反馈，复制后粘贴到与 dot 的对话。dot 先分析并拟定规则，待你确认后再更新原型。本页面不会自动发送或上传反馈。</p>
+    <div class="feedback-batch-tools"><button type="button" id="feedbackSelectAll" class="feedback-secondary">全选待反馈</button><button type="button" id="feedbackSelectNone" class="feedback-secondary">取消全选</button><span class="feedback-hint" id="feedbackBatchCount"></span></div>
+    <div class="feedback-batch-list" id="feedbackBatchList" aria-label="待反馈列表"></div>
+    <label for="feedbackExport" style="font-size:13px;font-weight:650;color:#456151">复制内容预览（包含角标、反馈类型与填写时的注释）</label>
+    <textarea class="feedback-export" id="feedbackExport" rows="5" readonly aria-label="本批反馈内容"></textarea>
+    <div class="feedback-batch-tools"><button type="button" id="feedbackCopy" class="feedback-primary">复制本批反馈</button><button type="button" id="feedbackMarkSent" class="feedback-secondary" disabled>粘贴发送后标记已反馈</button></div>
+    <p class="feedback-batch-message" id="feedbackBatchMessage" aria-live="polite">反馈只保存在当前浏览器。刷新原型后仍可继续审核。</p>
+  </div>
+</dialog>
 </div>
 <script>
 // 仅为产品原型：日报保持原样；周报示例使用统一五档掌握程度，实际统计规则见角标注释。
@@ -338,6 +414,159 @@ function weekly(){return '<section class="hero week-hero">'+controls()+'<div cla
 const notePanel=document.getElementById("notePanel"),notePanelBody=document.getElementById("notePanelBody");
 let activeNoteAnchor=null,activeNoteMode=null,noteCloseTimer=null;
 const nativeNotePopover=typeof notePanel.showPopover==="function";
+
+const feedbackKey="adaptive-student-weekly-review-v1";
+const feedbackTypes=["修改意见","请 AI 审核","补充业务场景"];
+let feedbackItems=[],feedbackStorageOK=true;
+try{const saved=JSON.parse(localStorage.getItem(feedbackKey)||"[]");if(Array.isArray(saved))feedbackItems=saved.filter(x=>x&&notes[Number(x.noteId)]&&typeof x.text==="string"&&feedbackTypes.includes(x.type));}catch(e){feedbackStorageOK=false;}
+let feedbackNoteId=null,feedbackEditId=null,selectedFeedbackIds=new Set(),copiedFeedbackIds=new Set();
+const feedbackEditor=document.getElementById("feedbackEditor"),feedbackInput=document.getElementById("feedbackInput"),feedbackHistory=document.getElementById("feedbackHistory"),feedbackDialog=document.getElementById("feedbackDialog"),feedbackExport=document.getElementById("feedbackExport");
+function pendingFeedback(){return feedbackItems.filter(x=>x.status!=="sent"&&x.text.trim());}
+function sentFeedback(){return feedbackItems.filter(x=>x.status==="sent"&&x.text.trim());}
+function persistFeedback(){
+  try{localStorage.setItem(feedbackKey,JSON.stringify(feedbackItems));feedbackStorageOK=true;}catch(e){feedbackStorageOK=false;}
+  refreshFeedbackIndicators();
+}
+function feedbackFor(id){return feedbackItems.filter(x=>Number(x.noteId)===Number(id)&&x.text.trim());}
+function refreshFeedbackIndicators(){
+  document.getElementById("feedbackSummaryBtn").textContent="汇总反馈（"+pendingFeedback().length+"）";
+  const own=feedbackFor(feedbackNoteId),p=own.filter(x=>x.status!=="sent").length,s=own.filter(x=>x.status==="sent").length;
+  document.getElementById("feedbackAngleCount").textContent="待反馈 "+p+(s?" · 已反馈 "+s:"");
+  for(const anchor of document.querySelectorAll("button[data-note]")){
+    const rows=feedbackFor(anchor.dataset.note);
+    const state=rows.some(x=>x.status!=="sent")?"pending":rows.some(x=>x.status==="sent")?"sent":"";
+    if(state)anchor.dataset.feedbackState=state;else delete anchor.dataset.feedbackState;
+  }
+}
+function currentFeedbackType(){return document.querySelector('#feedbackTypes input:checked')?.value||feedbackTypes[0];}
+function setFeedbackType(type){
+  for(const input of document.querySelectorAll('#feedbackTypes input'))input.checked=input.value===type;
+  feedbackInput.placeholder=type===feedbackTypes[1]?"例如：请从开发、测试角度审核该规则，有无遗漏或冲突……":type===feedbackTypes[2]?"描述具体场景、预期结果或需要讨论的问题……":"例如：这条规则应调整为……";
+}
+function refreshEditorHint(){
+  const hint=document.getElementById("feedbackSaveHint");
+  hint.classList.toggle("error",!feedbackStorageOK);
+  hint.textContent=!feedbackStorageOK?"本地保存失败，请及时汇总复制。":feedbackInput.value.trim()?"已自动保存为待反馈，仅此浏览器。":"输入后自动保存在当前浏览器，不会直接发送。";
+}
+function renderFeedbackHistory(){
+  feedbackHistory.replaceChildren();
+  for(const item of feedbackFor(feedbackNoteId).slice().reverse()){
+    const row=document.createElement("div");row.className="feedback-card";
+    const main=document.createElement("div");main.className="feedback-card-main";
+    const type=document.createElement("span");type.className="feedback-type-label";type.textContent=item.type+(item.id===feedbackEditId?" · 当前编辑":"");
+    const excerpt=document.createElement("span");excerpt.className="feedback-card-summary";excerpt.textContent=item.text.replace(/\s+/g," ");
+    main.append(type,excerpt);
+    const status=document.createElement("span");status.className="feedback-state-label"+(item.status==="sent"?" sent":"");status.textContent=item.status==="sent"?"已反馈":"待反馈";
+    row.append(main,status);
+    const edit=document.createElement("button");edit.type="button";edit.className="feedback-mini";edit.textContent=item.status==="sent"?"查看":"编辑";edit.addEventListener("click",()=>loadFeedbackEntry(item));row.append(edit);
+    if(item.status!=="sent"){
+      const remove=document.createElement("button");remove.type="button";remove.className="feedback-mini danger";remove.textContent="删除";remove.addEventListener("click",()=>{
+        if(!window.confirm("删除这条尚未发送的反馈？"))return;
+        feedbackItems=feedbackItems.filter(x=>x.id!==item.id);
+        if(feedbackEditId===item.id)resetFeedbackEntry();
+        persistFeedback();renderFeedbackHistory();refreshEditorHint();
+      });row.append(remove);
+    }
+    feedbackHistory.append(row);
+  }
+}
+function resetFeedbackEntry(){
+  feedbackEditId=null;feedbackInput.value="";feedbackInput.readOnly=false;
+  for(const input of document.querySelectorAll('#feedbackTypes input'))input.disabled=false;
+  setFeedbackType(feedbackTypes[0]);refreshEditorHint();
+}
+function loadFeedbackEntry(item){
+  feedbackEditId=item.id;feedbackInput.value=item.text;feedbackInput.readOnly=item.status==="sent";
+  setFeedbackType(item.type);for(const input of document.querySelectorAll('#feedbackTypes input'))input.disabled=item.status==="sent";
+  refreshEditorHint();if(item.status==="sent")document.getElementById("feedbackSaveHint").textContent="已反馈记录仅供查看，可另写一条新的意见。";
+  renderFeedbackHistory();
+}
+function prepareFeedbackAngle(id){
+  feedbackNoteId=String(id);feedbackEditor.hidden=true;document.getElementById("feedbackToggle").setAttribute("aria-expanded","false");document.getElementById("feedbackToggle").textContent="＋ 我的反馈";
+  resetFeedbackEntry();refreshFeedbackIndicators();
+}
+function storeEditor(){
+  if(!feedbackNoteId||feedbackInput.readOnly)return;
+  const text=feedbackInput.value,type=currentFeedbackType();let item=feedbackItems.find(x=>x.id===feedbackEditId);
+  if(!item&&!text.trim()){refreshEditorHint();return;}
+  if(!item){
+    item={id:typeof crypto!=="undefined"&&crypto.randomUUID?crypto.randomUUID():String(Date.now())+"-"+Math.random().toString(36).slice(2),noteId:feedbackNoteId,title:notes[feedbackNoteId][0],snapshot:notes[feedbackNoteId][1],type,text:"",status:"pending",createdAt:new Date().toISOString()};feedbackItems.push(item);feedbackEditId=item.id;
+  }
+  if(item.status==="sent")return;
+  item.text=text;item.type=type;item.updatedAt=new Date().toISOString();persistFeedback();renderFeedbackHistory();refreshEditorHint();
+}
+document.getElementById("feedbackToggle").addEventListener("click",()=>{
+  const button=document.getElementById("feedbackToggle");
+  if(!feedbackEditor.hidden){feedbackEditor.hidden=true;button.textContent="＋ 我的反馈";button.setAttribute("aria-expanded","false");activeNoteMode="hover";positionNote();return;}
+  cancelNoteClose();activeNoteMode="activation";feedbackEditor.hidden=false;button.textContent="－ 收起反馈";button.setAttribute("aria-expanded","true");
+  const latest=feedbackFor(feedbackNoteId).filter(x=>x.status!=="sent").at(-1);if(latest)loadFeedbackEntry(latest);else {resetFeedbackEntry();renderFeedbackHistory();}
+  positionNote();
+});
+feedbackInput.addEventListener("input",storeEditor);
+document.getElementById("feedbackTypes").addEventListener("change",()=>{setFeedbackType(currentFeedbackType());storeEditor();});
+document.getElementById("feedbackAddAnother").addEventListener("click",()=>{storeEditor();resetFeedbackEntry();renderFeedbackHistory();feedbackInput.focus({preventScroll:true});});
+function makeFeedbackExport(items){
+  if(!items.length)return "";
+  const groups=new Map();
+  for(const item of items){
+    const k=String(item.noteId)+"\n"+String(item.snapshot||"");if(!groups.has(k))groups.set(k,[]);groups.get(k).push(item);
+  }
+  const prefix="【学生端周报告｜业务逻辑审核反馈】\n请在当前对话中逐条回复分析及拟调整的业务逻辑。待我明确确认后，再更新对应角标；本批不直接修改代码。\n本批 "+items.length+" 条反馈。";
+  const lines=[prefix];
+  for(const group of groups.values()){
+    const first=group[0],number=String(first.noteId).padStart(2,"0");
+    lines.push("\n角标 "+number+"｜"+(first.title||notes[first.noteId][0]));
+    group.forEach((item,i)=>lines.push("["+String(i+1)+"] "+item.type+"\n"+item.text.trim()));
+    lines.push("填写反馈时的原注释：\n"+(first.snapshot||notes[first.noteId][1]));
+    if(first.snapshot&&first.snapshot!==notes[first.noteId][1])lines.push("（该角标在反馈保存后已更新，请对照最新逻辑复核。）");
+  }
+  return lines.join("\n\n");
+}
+function refreshBatchSelection(){
+  const items=pendingFeedback().filter(x=>selectedFeedbackIds.has(x.id));feedbackExport.value=makeFeedbackExport(items);
+  document.getElementById("feedbackBatchCount").textContent="已选 "+items.length+" 条 · 待反馈 "+pendingFeedback().length+" 条 · 已反馈 "+sentFeedback().length+" 条";
+  document.getElementById("feedbackCopy").disabled=!items.length;
+  document.getElementById("feedbackMarkSent").disabled=true;copiedFeedbackIds.clear();
+}
+function renderFeedbackBatch(selectAll=true){
+  const pending=pendingFeedback(),list=document.getElementById("feedbackBatchList");list.replaceChildren();
+  if(selectAll)selectedFeedbackIds=new Set(pending.map(x=>x.id));else selectedFeedbackIds=new Set([...selectedFeedbackIds].filter(id=>pending.some(x=>x.id===id)));
+  if(!pending.length){const empty=document.createElement("div");empty.className="feedback-batch-empty";empty.textContent="暂无待反馈意见。请悬浮角标并填写反馈。";list.append(empty);}
+  for(const item of pending){
+    const row=document.createElement("label");row.className="feedback-batch-row";
+    const check=document.createElement("input");check.type="checkbox";check.checked=selectedFeedbackIds.has(item.id);check.dataset.feedbackId=item.id;
+    const info=document.createElement("div"),head=document.createElement("strong"),body=document.createElement("span");
+    head.textContent=String(item.noteId).padStart(2,"0")+" · "+item.title+"｜"+item.type;
+    body.textContent=item.text;info.append(head,body);row.append(check,info);list.append(row);
+    check.addEventListener("change",()=>{if(check.checked)selectedFeedbackIds.add(item.id);else selectedFeedbackIds.delete(item.id);refreshBatchSelection();document.getElementById("feedbackBatchMessage").textContent="选择本批意见，复制后粘贴到对话。";});
+  }
+  refreshBatchSelection();
+}
+document.getElementById("feedbackSummaryBtn").addEventListener("click",()=>{
+  closeNote();renderFeedbackBatch();
+  document.getElementById("feedbackBatchMessage").textContent="反馈仅保存在当前浏览器。复制后粘贴到与 dot 的对话，再标记为已反馈。";
+  feedbackDialog.showModal();
+});
+document.getElementById("feedbackBatchClose").addEventListener("click",()=>feedbackDialog.close());
+document.getElementById("feedbackSelectAll").addEventListener("click",()=>renderFeedbackBatch(true));
+document.getElementById("feedbackSelectNone").addEventListener("click",()=>{selectedFeedbackIds.clear();renderFeedbackBatch(false);});
+document.getElementById("feedbackCopy").addEventListener("click",async()=>{
+  const text=feedbackExport.value,ids=new Set(selectedFeedbackIds);if(!text)return;
+  const message=document.getElementById("feedbackBatchMessage");
+  try{await navigator.clipboard.writeText(text);message.textContent="已复制。请粘贴到 dot 对话，成功发送后再标记已反馈。";}
+  catch(e){feedbackExport.focus();feedbackExport.select();message.textContent="浏览器未能自动复制，内容已选中，请按 Ctrl+C 手动复制后粘贴发送。";}
+  // Clipboard export is NOT a message send; the user must explicitly mark it afterwards.
+  if(feedbackExport.value===text){copiedFeedbackIds=ids;document.getElementById("feedbackMarkSent").disabled=false;}
+});
+document.getElementById("feedbackMarkSent").addEventListener("click",()=>{
+  if(!copiedFeedbackIds.size)return;
+  const sentAt=new Date().toISOString(),ids=new Set(copiedFeedbackIds);
+  for(const item of feedbackItems)if(ids.has(item.id)&&item.status!=="sent"){item.status="sent";item.sentAt=sentAt;}
+  persistFeedback();renderFeedbackBatch(false);
+  document.getElementById("feedbackBatchMessage").textContent="已将本批标记为已反馈。其他待反馈仍保留，可继续分批审核。";
+});
+feedbackDialog.addEventListener("close",()=>{copiedFeedbackIds.clear();});
+
 function formatNote(text){
   notePanelBody.replaceChildren();
   let target=notePanelBody;
@@ -377,7 +606,7 @@ function positionNote(){
   if(!activeNoteAnchor.isConnected||!activeNoteAnchor.getClientRects().length){closeNote();return;}
   const a=activeNoteAnchor.getBoundingClientRect(),vw=document.documentElement.clientWidth,vh=document.documentElement.clientHeight;
   if(a.bottom<0||a.top>vh||a.right<0||a.left>vw){closeNote();return;}
-  const margin=12,gap=13,cap=Math.min(vh*(vw<=600?.66:.72),680);
+  const margin=12,gap=13,editing=!feedbackEditor.hidden,cap=Math.min(vh*(editing?.86:vw<=600?.66:.72),editing?780:680);
   const clamp=(v,min,max)=>Math.max(min,Math.min(v,Math.max(min,max)));
   notePanel.style.maxHeight=cap+"px";
   const w=notePanel.offsetWidth;
@@ -390,7 +619,7 @@ function positionNote(){
     const below=vh-a.bottom-margin-gap,above=a.top-margin-gap;
     placement=(below>=h||below>=above)?"below":"above";
     const avail=placement==="below"?below:above;
-    if(avail>120){notePanel.style.maxHeight=Math.min(cap,avail)+"px";h=notePanel.offsetHeight;}
+    if(avail>120&&!editing){notePanel.style.maxHeight=Math.min(cap,avail)+"px";h=notePanel.offsetHeight;}
     x=clamp(a.left+(a.width-w)/2,margin,vw-w-margin);
     y=clamp(placement==="below"?a.bottom+gap:a.top-h-gap,margin,vh-h-margin);
   }
@@ -412,7 +641,7 @@ function openNote(anchor,interaction="hover"){
   activeNoteAnchor=anchor;activeNoteMode=interaction;anchor.setAttribute("aria-expanded","true");
   document.getElementById("notePanelNumber").textContent=String(id).padStart(2,"0");
   document.getElementById("notePanelTitle").textContent=value[0];
-  formatNote(value[1]);
+  formatNote(value[1]);prepareFeedbackAngle(id);
   if(!nativeNotePopover&&dialog.contains(anchor)){dialog.append(notePanel);dialog.style.overflow="visible";}
   notePanel.style.visibility="hidden";notePanel.hidden=false;
   if(nativeNotePopover)notePanel.showPopover();
@@ -461,7 +690,7 @@ dialog.addEventListener("close",()=>closeNote());
 dialog.addEventListener("cancel",e=>{if(activeNoteAnchor){e.preventDefault();closeNote(true);}});
 
 function show(title,body){closeNote();document.getElementById("pointFields").hidden=true;document.getElementById("dialogTitle").textContent=title;const el=document.getElementById("dialogBody");el.textContent=body;el.scrollTop=0;dialog.showModal()}
-function render(){closeNote();app.classList.toggle("show-notes",mode==="weekly"&&toggle.checked);review.hidden=mode!=="weekly";const offset=mode==="daily"?dayOffset:weekOffset;if(offset!==0){app.innerHTML='<section class="hero '+(mode==="daily"?"day-hero":"week-hero")+'">'+controls()+'<div class="empty">该日期暂无原型示例数据</div></section><p class="demo">日期切换仅用于原型预览，实际周报生成及加载规则见角标注释。</p>'}else app.innerHTML=mode==="daily"?daily():weekly()}
+function render(){closeNote();app.classList.toggle("show-notes",mode==="weekly"&&toggle.checked);review.hidden=mode!=="weekly";const offset=mode==="daily"?dayOffset:weekOffset;if(offset!==0){app.innerHTML='<section class="hero '+(mode==="daily"?"day-hero":"week-hero")+'">'+controls()+'<div class="empty">该日期暂无原型示例数据</div></section><p class="demo">日期切换仅用于原型预览，实际周报生成及加载规则见角标注释。</p>'}else app.innerHTML=mode==="daily"?daily():weekly();refreshFeedbackIndicators()}
 function changeMode(value){mode=value;page=1;location.hash=mode==="weekly"?"weekly":"daily";render();window.scrollTo(0,0)}
 app.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.mode){changeMode(b.dataset.mode);return}if(b.dataset.note){handleNoteClick(b,e);return}if(b.dataset.shift){if(mode==="daily")dayOffset+=Number(b.dataset.shift);else weekOffset+=Number(b.dataset.shift);render();return}if(b.dataset.page){page=Math.max(1,Math.min(3,Number(b.dataset.page)));render();return}if(b.dataset.help){show("掌握程度",mode==="weekly"?"掌握程度由低到高：未掌握、初步掌握、基本掌握、熟练掌握、精通。未练习表示没有历史掌握度结果，不属于有效掌握等级。各等级区间以配置后台为准。":"当前日报沿用截图中的掌握程度展示，具体等级说明待补充。");return}if(b.dataset.point){const r=(mode==="weekly"?weekRows:dayRows).find(x=>x[1]===b.dataset.point);if(mode==="weekly"){show(b.dataset.point,"");const fields=document.getElementById("pointFields");fields.innerHTML='<div style="margin-bottom:14px">当前掌握程度（示例）：'+pill(r[3])+n(32)+'</div><div style="margin-bottom:14px">考频：高频'+n(33)+'</div><div style="margin-bottom:14px"><button class="link" id="pointLearn">去学习</button>'+n(34)+'</div><p class="demo">当前掌握度与考频为原型示例，真实业务读取当前最新数据。</p>';fields.classList.toggle("show-notes",toggle.checked);fields.hidden=false;}else show(b.dataset.point,"掌握度："+r[2]+"\n考频：待补充\n去学习：原应用入口不在本次复原范围。");return}if(b.dataset.learn){show(b.dataset.learn,"再学一次：原应用学习页面不在本次复原范围。")}});
 app.addEventListener("change",e=>{if(e.target.id!=="dateInput"||!e.target.value)return;const base=mode==="daily"?"2026-12-18":"2025-12-07";const diff=Math.round((Date.parse(e.target.value)-Date.parse(base))/86400000);if(mode==="daily")dayOffset=diff;else weekOffset=Math.round(diff/7);render()});
