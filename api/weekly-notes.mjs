@@ -11,7 +11,7 @@ const FILE="weekly-notes.json";
 const PUBLIC_ORIGIN="https://adaptive-student-and-parents-report.vercel.app";
 const API="https://api.github.com";
 const FILE_URL=API+"/repos/"+OWNER+"/"+REPO+"/contents/"+FILE;
-const ids=Array.from({length:39},(_,i)=>String(i+1)).filter(id=>id!=="7");
+const ids=Array.from({length:40},(_,i)=>String(i+1)).filter(id=>!["7","32","33","34"].includes(id));
 const reply=(data,status=200)=>Response.json(data,{status,headers:{"Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}});
 function ghHeaders(token){return {"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28","User-Agent":"weekly-report-review-tool",...(token?{"Authorization":"Bearer "+token}:{})};}
 async function gh(path,token,init={}){
