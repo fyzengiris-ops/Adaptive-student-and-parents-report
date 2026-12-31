@@ -123,7 +123,7 @@ dialog::backdrop{background:#233d3030}dialog h3{margin:0 0 12px;font-size:17px}d
 .note-panel-body .note-heading{font-size:15px;line-height:1.55;font-weight:750;color:#213e31;margin:12px 0 7px;white-space:pre-wrap}
 .note-panel-body .note-heading:first-child{margin-top:0}
 .note-panel-body .note-gap{height:5px}
-/* 仅角标09：评审重点与沿用规则分层，其他注释不改变。 */
+/* 仅角标09–14：评审重点与沿用规则分层，其他注释不改变。 */
 .note-panel-body .note09-section{padding:0 0 10px;margin:0 0 10px;border-bottom:1px solid #e7ece9}
 .note-panel-body .note09-section:last-child{border-bottom:0;margin-bottom:0;padding-bottom:0}
 .note-panel-body .note09-section>.note-heading:first-child{color:#236447;font-weight:750;margin:0 0 8px}
@@ -786,8 +786,8 @@ function formatNote(text){
   for(const line of text.split(/\r?\n/)){
     const raw=line.trim().replace(/\*\*/g,"");
     if(!line.trim()){if(target.lastChild){const gap=document.createElement("div");gap.className="note-gap";gap.setAttribute("aria-hidden","true");target.append(gap);}continue;}
-    if(String(editAngleId)==="9"){
-      const sectionType={"1、核心统计口径":"core","2、周报专项规则":"special","3、沿用日报规则":"legacy"}[raw];
+    if(["9","10","11","12","13","14"].includes(String(editAngleId))){
+      const sectionType={"1、核心统计口径":"core","2、周报专项规则":"special","3、沿用日报规则":"legacy","3、通用计算规则（与日报口径待核对）":"reference","3、通用指标规则":"reference","3、等级序值及计算示例（原待复核口径）":"reference"}[raw];
       if(sectionType){
         const section=document.createElement("section");section.className="note09-section note09-"+sectionType;
         notePanelBody.append(section);target=section;
