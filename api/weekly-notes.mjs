@@ -11,14 +11,14 @@ const FILE="weekly-notes.json";
 const PUBLIC_ORIGIN="https://adaptive-student-and-parents-report.vercel.app";
 const API="https://api.github.com";
 const FILE_URL=API+"/repos/"+OWNER+"/"+REPO+"/contents/"+FILE;
-const ids=Array.from({length:39},(_,i)=>String(i+1));
+const ids=Array.from({length:39},(_,i)=>String(i+1)).filter(id=>id!=="7");
 const reply=(data,status=200)=>Response.json(data,{status,headers:{"Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}});
 function ghHeaders(token){return {"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28","User-Agent":"weekly-report-review-tool",...(token?{"Authorization":"Bearer "+token}:{})};}
 async function gh(path,token,init={}){
   return fetch(path,{...init,headers:{...ghHeaders(token),...(init.body?{"Content-Type":"application/json"}:{})},cache:"no-store",redirect:"error",signal:AbortSignal.timeout(15000)});
 }
 function validNotes(notes){
-  return notes&&typeof notes==="object"&&!Array.isArray(notes)&&Object.keys(notes).length===39&&ids.every(id=>Array.isArray(notes[id])&&notes[id].length===2&&typeof notes[id][0]==="string"&&typeof notes[id][1]==="string");
+  return notes&&typeof notes==="object"&&!Array.isArray(notes)&&Object.keys(notes).length===ids.length&&ids.every(id=>Array.isArray(notes[id])&&notes[id].length===2&&typeof notes[id][0]==="string"&&typeof notes[id][1]==="string");
 }
 async function readNotes(token){
   const res=await gh(FILE_URL+"?ref="+BRANCH,token);
@@ -30,7 +30,7 @@ async function readNotes(token){
   return {notes,sha:data.sha};
 }
 function editsValid(edits){
-  return Array.isArray(edits)&&edits.length>0&&edits.length<=39&&new Set(edits.map(e=>e?.id)).size===edits.length&&edits.every(e=>e&&typeof e.id==="string"&&ids.includes(e.id)&&typeof e.base==="string"&&e.base.length<=20000&&typeof e.text==="string"&&e.text.trim()&&e.text.length<=20000);
+  return Array.isArray(edits)&&edits.length>0&&edits.length<=ids.length&&new Set(edits.map(e=>e?.id)).size===edits.length&&edits.every(e=>e&&typeof e.id==="string"&&ids.includes(e.id)&&typeof e.base==="string"&&e.base.length<=20000&&typeof e.text==="string"&&e.text.trim()&&e.text.length<=20000);
 }
 export async function GET(){
   try{
