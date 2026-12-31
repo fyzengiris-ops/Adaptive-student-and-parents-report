@@ -835,7 +835,7 @@ function formatNote(text){
   for(const line of text.split(/\r?\n/)){
     const raw=line.trim().replace(/\*\*/g,"");
     if(!line.trim()){if(target.lastChild){const gap=document.createElement("div");gap.className="note-gap";gap.setAttribute("aria-hidden","true");target.append(gap);}continue;}
-    if(["9","10","11","12","13","14"].includes(String(editAngleId))){
+    if(["9","10","11","12","13","14","37"].includes(String(editAngleId))){
       const sectionType={"1、核心统计口径":"core","2、周报专项规则":"special","3、沿用日报规则":"legacy","3、通用计算规则（与日报口径待核对）":"reference","3、通用指标规则":"reference","3、等级序值及计算示例（原待复核口径）":"reference"}[raw];
       if(sectionType){
         const section=document.createElement("section");section.className="note09-section note09-"+sectionType;
