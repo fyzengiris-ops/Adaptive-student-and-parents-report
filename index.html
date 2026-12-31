@@ -123,6 +123,16 @@ dialog::backdrop{background:#233d3030}dialog h3{margin:0 0 12px;font-size:17px}d
 .note-panel-body .note-heading{font-size:15px;line-height:1.55;font-weight:750;color:#213e31;margin:12px 0 7px;white-space:pre-wrap}
 .note-panel-body .note-heading:first-child{margin-top:0}
 .note-panel-body .note-gap{height:5px}
+/* 仅角标09：评审重点与沿用规则分层，其他注释不改变。 */
+.note-panel-body .note09-section{padding:0 0 10px;margin:0 0 10px;border-bottom:1px solid #e7ece9}
+.note-panel-body .note09-section:last-child{border-bottom:0;margin-bottom:0;padding-bottom:0}
+.note-panel-body .note09-section>.note-heading:first-child{color:#236447;font-weight:750;margin:0 0 8px}
+.note-panel-body .note09-core .note-line{font-weight:650;color:#263c31}
+.note-panel-body .note09-subheading{font-weight:700;color:#35453b;margin:8px 0 4px}
+.note-panel-body .note09-legacy>.note-heading:first-child{color:#59675f}
+.note-panel-body .note09-legacy .note-line,.note-panel-body .note09-legacy .note09-subheading{color:#68766e}
+.note-panel-body .note09-legacy .note-line{font-size:13px}
+
 .note-panel-body .note-pending{padding:12px 13px;margin:13px 0 3px;background:#fff7d9;border:1px solid #f4d889;border-left:4px solid #e6a830;border-radius:7px;color:#6c4d12}
 .note-panel-body .note-pending .note-heading{color:#854f00;margin:0 0 8px;font-weight:800}
 .note-panel-body .note-pending .note-line{color:#6a4a16}
@@ -776,6 +786,17 @@ function formatNote(text){
   for(const line of text.split(/\r?\n/)){
     const raw=line.trim().replace(/\*\*/g,"");
     if(!line.trim()){if(target.lastChild){const gap=document.createElement("div");gap.className="note-gap";gap.setAttribute("aria-hidden","true");target.append(gap);}continue;}
+    if(String(editAngleId)==="9"){
+      const sectionType={"1、核心统计口径":"core","2、周报专项规则":"special","3、沿用日报规则":"legacy"}[raw];
+      if(sectionType){
+        const section=document.createElement("section");section.className="note09-section note09-"+sectionType;
+        notePanelBody.append(section);target=section;
+        const heading=document.createElement("h3");heading.className="note-heading";appendInlineBold(heading,line);section.append(heading);continue;
+      }
+      if(target.classList.contains("note09-section")&&/^\d+\.\d+、/.test(raw)){
+        const subheading=document.createElement("h4");subheading.className="note-line note09-subheading";appendInlineBold(subheading,line);target.append(subheading);continue;
+      }
+    }
     if(/^【待确认事项(?:[（(].*?[）)])?】$/.test(raw)){
       const section=document.createElement("section");section.className="note-pending";notePanelBody.append(section);target=section;
       const heading=document.createElement("h3");heading.className="note-heading";appendInlineBold(heading,line);section.append(heading);continue;
