@@ -225,6 +225,7 @@ dialog::backdrop{background:#233d3030}dialog h3{margin:0 0 12px;font-size:17px}d
 .publish-draft-card.has-conflict{border-color:#e3b458;background:#fffbf1}
 .publish-draft-card.has-conflict small{color:#a15f11;font-weight:650}
 .publish-resolve{margin-top:8px}
+.publish-resolve-actions{display:flex;flex-wrap:wrap;gap:8px}
 #publishAvailability{margin:8px 0 0;color:#64776a;font-size:12px;line-height:1.5}
 #publishAvailability.blocked{color:#a15f11}
 #publishSelectedNotes:not(:disabled){background:#229957;box-shadow:0 1px 4px #1f75402b}
@@ -253,11 +254,11 @@ dialog::backdrop{background:#233d3030}dialog h3{margin:0 0 12px;font-size:17px}d
   <div class="note-panel-head"><span class="note-panel-number" id="notePanelNumber"></span><h2 class="note-panel-title" id="notePanelTitle"></h2><span class="note-version" id="noteVersion">正式发布</span><button id="notePanelClose" class="note-panel-close" type="button" aria-label="关闭注释">×</button></div>
   <div id="notePanelBody" class="note-panel-body" tabindex="0" aria-label="业务注释内容"></div>
   <section class="note-edit-editor" id="noteEditEditor" hidden aria-label="编辑业务注释">
-  <div id="noteEditConflict" class="note-edit-warning" hidden>此角标的正式注释已更新，草稿基线不一致。请对照正式版后选择是否保留草稿。</div>
+  <div id="noteEditConflict" class="note-edit-warning" hidden>此角标的正式注释已更新，草稿基线不一致。请对照正式版后，选择保留我的草稿或保留正式版。</div>
   <div class="note-edit-label">编辑业务逻辑（输入即自动保存在本地草稿）</div>
   <div class="note-edit-toolbar"><button type="button" id="noteBoldButton" class="note-bold-btn" aria-label="加粗或取消加粗" aria-pressed="false" title="Ctrl+B / ⌘B">B</button><span>选中文字 · Ctrl+B 加粗 / 取消加粗</span></div>
   <div id="noteEditText" class="note-rich-edit" contenteditable="true" role="textbox" aria-multiline="true" aria-label="编辑业务逻辑正文" spellcheck="false"></div>
-  <div class="feedback-editor-tools"><button id="finishNoteEdit" type="button" class="feedback-primary">完成编辑 · 预览</button><button id="togglePublishedRef" type="button" class="feedback-secondary">对照正式版</button><button id="rebaseNoteDraft" type="button" class="feedback-secondary" hidden>保留草稿并更新基线</button><button id="discardNoteDraft" type="button" class="feedback-mini danger">放弃草稿</button></div>
+  <div class="feedback-editor-tools"><button id="finishNoteEdit" type="button" class="feedback-primary">完成编辑 · 预览</button><button id="togglePublishedRef" type="button" class="feedback-secondary">对照正式版</button><button id="rebaseNoteDraft" type="button" class="feedback-secondary" hidden>已核对，保留我的草稿</button><button id="keepOfficialNoteDraft" type="button" class="feedback-secondary" hidden>已核对，保留正式版</button><button id="discardNoteDraft" type="button" class="feedback-mini danger">放弃草稿</button></div>
   <pre class="note-edit-reference" id="publishedNoteRef" hidden></pre><div class="note-edit-hint" id="noteEditHint">未提交的修改只在此浏览器显示，正式版本不变。</div>
 </section>
 <div class="note-feedback-footer"><div class="note-feedback-actions"><button class="note-edit-toggle" id="editNoteToggle" type="button">✎ 编辑注释</button><button class="note-feedback-toggle" id="feedbackToggle" type="button" aria-expanded="false" aria-controls="feedbackEditor">＋ 我的反馈</button></div><span class="note-feedback-count" id="feedbackAngleCount">待反馈 0</span></div>
@@ -371,6 +372,7 @@ function refreshEditIndicators(){
     version.classList.toggle("draft",Boolean(draft));
     document.getElementById("noteEditConflict").hidden=!isDraftConflict(editAngleId);
     document.getElementById("rebaseNoteDraft").hidden=!isDraftConflict(editAngleId);
+    document.getElementById("keepOfficialNoteDraft").hidden=!isDraftConflict(editAngleId);
     document.getElementById("discardNoteDraft").hidden=!draft;
   }
 }
@@ -518,6 +520,31 @@ document.getElementById("rebaseNoteDraft").addEventListener("click",()=>{
   if(!isDraftConflict(editAngleId)||!window.confirm("确认已对照最新正式版，并保留当前草稿作为下一次提交的内容？"))return;
   noteDrafts[editAngleId].base=notes[editAngleId][1];saveNoteDrafts();document.getElementById("noteEditHint").textContent="已更新基线，保留你的草稿；正式版尚未修改。";
 });
+// Retain the reviewed official version by removing only this note's local draft.
+function keepOfficialNote(id){
+  id=String(id);
+  if(publishing||!isDraftConflict(id))return "unavailable";
+  if(!window.confirm("确认保留角标 "+id.padStart(2,"0")+" 当前显示的正式版？本地草稿将被删除，其他草稿及 GitHub 正式版均不改变。"))return "cancelled";
+  const prior=noteDrafts[id];
+  delete noteDrafts[id];
+  saveNoteDrafts();
+  if(!draftStorageOK){
+    noteDrafts[id]=prior;refreshEditIndicators();
+    return "failed";
+  }
+  selectedDraftIds.delete(id);
+  if(editAngleId===id){
+    writeNoteEditor(notes[id][1]);
+    document.getElementById("publishedNoteRef").hidden=true;
+    document.getElementById("togglePublishedRef").textContent="对照正式版";
+    previewNote();positionNote();
+  }
+  return "success";
+}
+document.getElementById("keepOfficialNoteDraft").addEventListener("click",()=>{
+  const result=keepOfficialNote(editAngleId);
+  if(result==="failed")window.alert("本地保存失败，草稿仍保留。请重试。");
+});
 document.getElementById("discardNoteDraft").addEventListener("click",()=>{
   if(!noteDrafts[editAngleId]||!window.confirm("放弃这个角标的本地草稿？GitHub 正式版不会改变。"))return;
   delete noteDrafts[editAngleId];saveNoteDrafts();writeNoteEditor(notes[editAngleId][1]);previewNote();positionNote();
@@ -542,7 +569,7 @@ function renderPublishDrafts(selectAll=false){
       detail.append(baseLabel,base);
       detail.open=selectedDraftIds.has(id);
       const explanation=document.createElement("p");
-      explanation.textContent="此角标正式版已更新。请对照上方最新正式版与草稿；如需合并，可返回角标继续编辑。确认保留草稿会以草稿覆盖最新正式版，不会立即提交。";
+      explanation.textContent="此角标正式版已更新。请对照上方最新正式版与草稿；如需合并，可返回角标继续编辑。保留我的草稿：确认后仍需正式提交，才会覆盖最新正式版。保留正式版：仅删除此角标的本地草稿，立即恢复当前正式版，无需提交。";
       detail.append(explanation);
       const resolve=document.createElement("button");
       resolve.type="button";resolve.className="feedback-secondary publish-resolve";
@@ -552,7 +579,19 @@ function renderPublishDrafts(selectAll=false){
         if(!window.confirm("确认已经核对当前正式版？保留你的完整草稿，并在正式提交时覆盖该角标最新版本。"))return;
         noteDrafts[id].base=notes[id][1];saveNoteDrafts();renderPublishDrafts(false);
         setPublishResult("已确认角标 "+id.padStart(2,"0")+" 的草稿；其他草稿未改变。尚未提交 GitHub。");
-      });detail.append(resolve);
+      });
+      const retainOfficial=document.createElement("button");
+      retainOfficial.type="button";retainOfficial.className="feedback-secondary publish-resolve";
+      retainOfficial.disabled=publishing;retainOfficial.textContent="已核对，保留正式版";
+      retainOfficial.addEventListener("click",()=>{
+        const result=keepOfficialNote(id);
+        if(result==="success"){
+          renderPublishDrafts(false);
+          setPublishResult("已保留角标 "+id.padStart(2,"0")+" 的正式版，并删除该角标本地草稿；其他草稿未改变，无需提交 GitHub。");
+        }else if(result==="failed")setPublishResult("本地保存失败，该角标草稿仍保留。请重试。",true);
+      });
+      const choices=document.createElement("div");choices.className="publish-resolve-actions";
+      choices.append(resolve,retainOfficial);detail.append(choices);
     }
     card.append(detail);list.append(card);
   }
@@ -571,7 +610,7 @@ function updatePublishControls(){
   document.getElementById("publishSelectedNotes").disabled=disabled;
   const hint=document.getElementById("publishAvailability");
   hint.classList.toggle("blocked",disabled&&!publishing);
-  hint.textContent=publishing?"正在提交，请稍候。":!chosen.length?"请至少勾选一条非空编辑草稿。":conflicts.length?"角标 "+conflicts.map(e=>e.id.padStart(2,"0")).join("、")+" 的正式版已更新，需核对后点击【已核对，保留我的草稿】，或取消勾选先提交其他草稿。":!field.value.trim()?"请粘贴 GitHub 仓库授权凭证。":!validToken?"凭证格式不正确，请粘贴完整的 github_pat_ 开头的细粒度凭证。":"已选 "+chosen.length+" 条草稿，凭证格式正确，可以提交。";
+  hint.textContent=publishing?"正在提交，请稍候。":!chosen.length?"请至少勾选一条非空编辑草稿。":conflicts.length?"角标 "+conflicts.map(e=>e.id.padStart(2,"0")).join("、")+" 的正式版已更新，需核对后选择【已核对，保留我的草稿】或【已核对，保留正式版】，也可取消勾选先提交其他草稿。":!field.value.trim()?"请粘贴 GitHub 仓库授权凭证。":!validToken?"凭证格式不正确，请粘贴完整的 github_pat_ 开头的细粒度凭证。":"已选 "+chosen.length+" 条草稿，凭证格式正确，可以提交。";
   document.getElementById("exportEditedNotes").disabled=publishing||!chosen.length;
   for(const id of ["draftSelectAll","draftSelectNone","draftSelectClean","refreshPublishedNotes","closePublishDialog","githubAccessToken"])document.getElementById(id).disabled=publishing;
 }
@@ -593,7 +632,7 @@ for(const event of ["input","change","keyup"])document.getElementById("githubAcc
 document.getElementById("refreshPublishedNotes").addEventListener("click",async()=>{
   publishing=true;updatePublishControls();setPublishResult("正在读取 GitHub 正式版……");
   const ok=await fetchPublishedNotes(false);publishing=false;renderPublishDrafts(false);refreshEditIndicators();
-  setPublishResult(ok?"已同步最新正式版。若存在冲突，回到对应角标对照后再提交。":"暂时无法同步 GitHub，请稍后重试。草稿未改变。",!ok);
+  setPublishResult(ok?"已同步最新正式版。若存在冲突，可在本窗口对照并选择保留草稿或正式版。":"暂时无法同步 GitHub，请稍后重试。草稿未改变。",!ok);
 });
 document.getElementById("publishSelectedNotes").addEventListener("click",async()=>{
   const edits=selectedEdits(),field=document.getElementById("githubAccessToken");
